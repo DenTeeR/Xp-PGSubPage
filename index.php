@@ -16,7 +16,7 @@
         'support_tz'        => 'Asia/Tehran', // time zone of those hours
         'default_theme'     => 'mono',        // first visit: mono | violet | green | yellow | purple | xmas
         'default_mode'      => 'dark',        // first visit: dark | light
-        'plan_duration_days' => 0,            // fixed plan length for time notices; 0 = use panel dates
+        'plan_duration_days' => 0,           // plan length in days, for the reminder's time bar; 0 = read the start from the panel
         'allowed_paths'     => ['/sub/'],     // only paths starting with one of these are served; [] = every path
         'rate_limit'        => 120,           // max requests per minute from one IP; 0 = no limit
         'behind_cloudflare' => false,         // true only if the site is really behind Cloudflare (reads CF-Connecting-IP)
@@ -645,21 +645,22 @@ html[data-svc=bad] .hero-av::after{background:#ff5d73;animation:none}
 .hero p{font-size:14px;line-height:1.8}
 @media(max-width:520px){.card.hero{gap:15px;padding:18px;border-radius:24px}.hero-av{width:52px;height:52px;border-radius:18px;font-size:23px}.hero-av::before{border-radius:23px}.hero p{font-size:13px}}
 @media(prefers-reduced-motion:reduce){.hero-av::before,.hero-av::after,.hero-wave{animation:none}}
-/* ===== subscription remaining notice ===== */
-.card.remaining-notice{display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:start;gap:12px;margin-top:12px;padding:14px 16px;border-radius:22px;border-color:var(--gl-bd);background:linear-gradient(145deg,rgba(var(--ar),.12),transparent 65%),var(--card)}
-.remaining-notice[hidden],.remaining-metric[hidden]{display:none}
-.remaining-notice .ico svg{width:22px;height:22px}
-.remaining-notice h2{margin:0 0 6px;font-size:16px;font-weight:800}
-.remaining-metrics{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,170px),1fr));gap:10px 18px}
-.remaining-metric{display:grid;gap:5px;font-size:13px}
-.remaining-metric>span:first-child{display:flex;justify-content:space-between;align-items:baseline;gap:8px}
-.remaining-metric b{color:var(--tx);font-variant-numeric:tabular-nums;white-space:nowrap}
-.remaining-meter{display:block;height:5px;overflow:hidden;border-radius:999px;background:rgba(var(--ar),.16)}
-.remaining-meter i{display:block;height:100%;border-radius:inherit;background:linear-gradient(to right,var(--acc),var(--acc2))}
-[dir=rtl] .remaining-meter i{background:linear-gradient(to left,var(--acc),var(--acc2))}
-#remaining-dismiss{height:40px}
-#remaining-dismiss svg{width:18px;height:18px}
-@media(max-width:520px){.card.remaining-notice{gap:8px;padding:12px 10px;border-radius:18px}.remaining-notice .ico{width:36px;height:36px;border-radius:12px}.remaining-metric{font-size:12px}}
+/* ===== running-low reminder: tone colors match the data/days chips (warn = amber, bad = red) ===== */
+#rm{--nr:255,200,87;display:flex;align-items:flex-start;gap:14px;border-color:rgba(var(--nr),.4);background:linear-gradient(150deg,rgba(var(--nr),.13),transparent 60%),var(--card)}
+#rm[hidden],.rm-r[hidden],.rm-bar[hidden]{display:none}
+#rm .ico{color:rgb(var(--nr));background:linear-gradient(150deg,rgba(var(--nr),.3),rgba(var(--nr),.07));box-shadow:inset 0 0 0 1px rgba(var(--nr),.4)}
+.rm-tx{flex:1;min-width:0;display:grid;gap:10px}
+.rm-tx h2{font-size:15px;font-weight:700;line-height:1.4}.rm-tx>p{font-size:13px;line-height:1.8;margin-top:-6px}
+.rm-r{--nr:255,200,87;display:grid;gap:6px;font-size:13px}
+.rm-r>span{display:flex;justify-content:space-between;align-items:baseline;gap:10px}
+.rm-r b{color:rgb(var(--nr));font-variant-numeric:tabular-nums;white-space:nowrap}
+.rm-bar{display:block;height:6px;border-radius:999px;overflow:hidden;background:rgba(var(--ar),.14)}
+.rm-bar i{display:block;height:100%;border-radius:inherit;background:rgb(var(--nr))}
+:is(#rm,.rm-r)[data-tone=bad]{--nr:255,123,138}
+[data-theme=light] :is(#rm,.rm-r){--nr:168,106,0}[data-theme=light] :is(#rm,.rm-r)[data-tone=bad]{--nr:211,53,77}
+#rma{justify-self:start;display:inline-flex;align-items:center;gap:6px;padding:8px 18px}#rma .material-icons{font-size:17px}
+#rmx{margin:-4px;margin-inline-start:0;border-color:transparent;background:none;box-shadow:none;color:var(--mut)}#rmx:hover{color:var(--tx)}
+@media(max-width:520px){#rm{gap:12px}#rm .ico{width:40px;height:40px}}
 /* ===== expiry / data-limit notice (modal): colors come from the theme variables, text from T[L] ===== */
 .nx{--nt:#ff7b8a;--nr:255,123,138;position:fixed;inset:var(--hh) 0 0;z-index:25;display:flex;padding:16px max(16px,env(safe-area-inset-right)) max(16px,env(safe-area-inset-bottom)) max(16px,env(safe-area-inset-left));overflow-y:auto;overscroll-behavior:contain;background:rgba(0,0,0,.68);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px)}
 .nx[hidden]{display:none}
@@ -881,17 +882,11 @@ html.calm #snow{display:none!important}
 <div class="hero-av" aria-hidden="true"><b id="hini"></b></div>
 <div class="hero-tx"><div class="hero-chips"><span class="hero-chip"><i class="hero-wave" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 11V6a2 2 0 0 0-2-2a2 2 0 0 0-2 2"/><path d="M14 10V4a2 2 0 0 0-2-2a2 2 0 0 0-2 2v2"/><path d="M10 10.5V6a2 2 0 0 0-2-2a2 2 0 0 0-2 2v8"/><path d="M18 8a2 2 0 1 1 4 0v6a8 8 0 0 1-8 8h-2c-2.8 0-4.5-.86-5.99-2.34l-3.6-3.6a2 2 0 0 1 2.83-2.82L7 15"/></svg></i><span data-t="hk"></span></span><span class="hero-chip xchip"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 1.6l1.1 2.2 2.4.35-1.75 1.7.4 2.4L12 7.1l-2.15 1.15.4-2.4L8.5 4.15l2.4-.35z"/><path d="M12 8.6l4.6 5.4h-2.3l3.9 4.6H5.8l3.9-4.6H7.4z"/><rect x="10.8" y="18.6" width="2.4" height="3.2" rx=".6"/></svg><span id="xct"></span></span></div>
 <h1 id="hello" tabindex="-1"></h1><p class="mut" data-t="welcome"></p></div></section>
-<section class="card remaining-notice" id="remaining-notice" aria-labelledby="remaining-title" hidden>
-<span class="ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9M10 21h4"/></svg></span>
-<div role="status">
-<h2 id="remaining-title" data-t="remaining_title"></h2>
-<div class="remaining-metrics">
-<div class="remaining-metric" id="remaining-data" hidden><span><span class="mut" data-t="vol"></span><b></b></span><span class="remaining-meter" aria-hidden="true"><i></i></span></div>
-<div class="remaining-metric" id="remaining-time" hidden><span><span class="mut"></span><b></b></span><span class="remaining-meter" aria-hidden="true"><i></i></span></div>
-</div>
-</div>
-<button class="ib" type="button" id="remaining-dismiss"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18"/></svg></button>
-</section>
+<section class="card" id="rm" role="status" aria-labelledby="rmt" hidden><span class="ico material-icons" aria-hidden="true">notifications_active</span><div class="rm-tx"><h2 id="rmt" data-t="rm_t"></h2><p class="mut" data-t="rm_d"></p>
+<div class="rm-r" id="rmv" hidden><span><span class="mut" data-t="vol"></span><b></b></span><span class="rm-bar" aria-hidden="true"><i></i></span></div>
+<div class="rm-r" id="rmd" hidden><span><span class="mut" data-t="time"></span><b></b></span><span class="rm-bar" aria-hidden="true"><i></i></span></div>
+<a class="btn" id="rma" target="_blank" rel="noopener noreferrer"><span data-t="rm_b"></span><span class="material-icons fl" aria-hidden="true">send</span></a></div>
+<button type="button" class="ib" id="rmx"><span class="material-icons" aria-hidden="true">close</span></button></section>
 <div class="bento">
 <section class="c3">
 <div class="card" id="c1"><span class="ico material-icons">power_settings_new</span><div><small data-t="svc"></small><b id="v1"></b><small id="s1"></small></div></div>
@@ -969,18 +964,8 @@ const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
 let BD=0;const bootEnd=()=>{if(BD)return;BD=1;const h=document.documentElement,b=$('#ldg'),r=()=>{h.classList.remove('ld');h.classList.add('ent');setTimeout(()=>h.classList.remove('ent'),1600)};if(!b)return r();setTimeout(()=>{r();b.classList.add('out');setTimeout(()=>b.remove(),600)},Math.max(0,300-(Date.now()-BT0)))};setTimeout(bootEnd,8e3);
 const ls=(k,v)=>{try{if(v===undefined)return localStorage.getItem(k);localStorage.setItem(k,v)}catch(e){}};
 const jget=(u,ms,c)=>{c=c||new AbortController();const tm=setTimeout(()=>c.abort(),ms);return fetch(u,{signal:c.signal,cache:'no-store'}).then(r=>{if(!r.ok)throw r.status;return r.json()}).finally(()=>clearTimeout(tm))};
-const T={fa:{nx_t:'تاریخ سرویس شما تمام شده است',nx_d:'مدت زمان سرویس شما به پایان رسیده است. برای خرید سرویس جدید یا تمدید سرویس، در تلگرام به پشتیبانی پیام بدهید.',nx_b:'خرید یا تمدید سرویس',nx_m:'تاریخ پایان:',nl_t:'حجم سرویس شما تمام شده است',nl_d:'حجم مصرفی سرویس شما به پایان رسیده است. برای خرید حجم یا تمدید سرویس، در تلگرام به پشتیبانی پیام بدهید.',nl_b:'خرید حجم و تمدید سرویس',nl_m:'مصرف:',nx_c:'بستن',n3:'پشتیبانی',sp_t:'پشتیبانی',sp_d:'برای هر سؤال یا مشکل در مورد سرویس، مستقیم در تلگرام به پشتیبانی پیام بدهید.',sp_open:'پشتیبانی باز است',sp_closed:'پشتیبانی بسته است',sp_mo:'الان در ساعت پشتیبانی هستیم؛ می‌توانید همین حالا پیام بدهید.',sp_mc:'الان خارج از ساعت پشتیبانی هستیم. لطفاً بعد از ساعت {o} (به وقت ایران) پیام بدهید.',sp_co:'{d} تا پایان ساعت پشتیبانی',sp_cc:'{d} تا شروع ساعت پشتیبانی',sp_go:'ارسال پیام در تلگرام',sp_h:'ساعات پشتیبانی',sp_ot:'۹ صبح',sp_ct:'۱۲ شب',sp_to:' تا ',sp_tz:'به وقت ایران',sp_n:'ساعت فعلی ایران',sp_c:'تهران',sp_hr:'ساعت',sp_mn:'دقیقه',sp_and:' و ',hello:'سلام، ',welcome:'به پنل کاربری سرویس خود خوش آمدید.',hk:'پنل کاربری',fc_t:'پیش‌بینی مصرف',fc_ok:'با همین روند، حجم شما تا پایان سرویس کافی است و حدود {m} هم باقی می‌ماند.',fc_bad:'با همین روند، حجم شما حدود {n} دیگر تمام می‌شود؛ یعنی {d} زودتر از پایان سرویس.',fc_nolim:'با همین روند، حجم شما حدود {n} دیگر تمام می‌شود.',fc_idle:'در ۷ روز اخیر مصرفی نداشته‌اید؛ حجم شما فعلاً کافی است.',fc_avg:'میانگین مصرف روزانه در ۷ روز اخیر: {r}',fc_less:'کمتر از یک روز',er_gone:'این لینک اشتراک معتبر نیست یا سرویس آن حذف شده است. لینک را بررسی کنید یا به پشتیبانی پیام بدهید.',er_down:'سرور فعلاً پاسخ نمی‌دهد. چند دقیقه دیگر دوباره تلاش کنید.',er_busy:'تعداد درخواست‌ها زیاد بود. یک دقیقهٔ دیگر دوباره تلاش کنید.',er_sup:'پیام به پشتیبانی',fc_lu:'مصرف‌شده',fc_lp:'پیش‌بینی تا پایان سرویس',of_m:'اتصال به سرور برقرار نشد؛ آخرین اطلاعات ذخیره‌شده ({t}) نمایش داده می‌شود.',lt_t:'حالت سبک',lt_d:'انیمیشن‌ها، برف و افکت‌های شیشه‌ای خاموش می‌شوند تا صفحه روی گوشی‌های ضعیف روان‌تر باشد.',in_t:'نصب روی گوشی',in_d:'این صفحه را مثل یک اپ به صفحهٔ اصلی گوشی اضافه کنید تا با یک لمس باز شود و آخرین اطلاعات سرویس، حتی بدون اینترنت، در دسترس باشد.',in_b:'نصب اپ',in_ios:'در Safari دکمهٔ «اشتراک‌گذاری» را بزنید و «Add to Home Screen» را انتخاب کنید.',xc_d:'{n} روز تا کریسمس',xc_1:'فردا کریسمس است!',xc_m:'کریسمس مبارک!',xc_n:'سال نو مبارک!',bt1:'{b} اطلاعات سرویس',bt2:'تجربه‌ای متفاوت در اتصال و مدیریت.',svc:'وضعیت سرویس',vol:'حجم باقی‌مانده',time:'زمان باقی‌مانده',unl:'نامحدود',nlv:'بدون محدودیت حجم',nlt:'بدون محدودیت زمانی',of:'از',days:'روز',active:'فعال',disabled:'غیرفعال',limited:'حجم تمام شده',expired:'منقضی شده',on_hold:'در انتظار اتصال',ok:'سرویس شما در حال حاضر فعال است.',no:'سرویس شما فعال نیست.',chart:'نمودار مصرف',total:'کل مصرف',avg:'میانگین',peak:'پیک',hour:'ساعتی',day:'روزانه',month:'ماهانه',os:'انتخاب سیستم‌عامل',conn:'کد اتصال / کانفیگ',qrt:'کد QR اشتراک',big:'نمایش بزرگ',scan:'اسکن برای اتصال',copied:'کپی شد',used:'ترافیک مصرفی',dl:'دانلود',cfg:'افزودن کانفیگ',tut:'آموزش',err:'خطا در دریافت اطلاعات اشتراک.',retry:'تلاش دوباره',n2:'تنظیمات',stt:'تنظیمات صفحه',thm:'تم',md:'حالت نمایش',mdd:'تیره',mdl:'روشن',thd:'رنگ‌بندی صفحه را انتخاب کنید. همه تم‌ها با حالت تیره و روشن سازگارند.',tm:'سیاه و سفید (پیش‌فرض)',tv:'رویای کیهانی',tg:'سبز',ty:'زرد',tp:'بنفش',tx:'کریسمس',n1:'داشبورد',ui:'اطلاعات کاربر',lg:'زبان',r:['۲۴ ساعت','۷ روز','۳۰ روز','۱۲ ماه','همه'],u:['بایت','کیلوبایت','مگ','گیگ','ترابایت']},
-en:{nx_t:'Your service has expired',nx_d:'Your service period has ended. To buy a new service or renew your current one, message our support on Telegram.',nx_b:'Buy or renew service',nx_m:'Ended on',nl_t:'Your data is used up',nl_d:'You have used all the data in your plan. To buy more data or renew your service, message our support on Telegram.',nl_b:'Buy data & renew service',nl_m:'Used',nx_c:'Close',n3:'Support',sp_t:'Support',sp_d:'Have a question or a problem with your service? Message our Telegram support directly.',sp_open:'Support is open',sp_closed:'Support is closed',sp_mo:'We are within support hours — you can message us right now.',sp_mc:'We are outside support hours right now. Please message us after {o} (Iran time).',sp_co:'Closes in {d}',sp_cc:'Opens in {d}',sp_go:'Message on Telegram',sp_h:'Support hours',sp_ot:'9:00 AM',sp_ct:'midnight',sp_to:' – ',sp_tz:'Iran time',sp_n:'Current time in Iran',sp_c:'Tehran',sp_hr:'h',sp_mn:'min',sp_and:' ',hello:'Hello, ',welcome:'Welcome to your service user panel.',hk:'User panel',fc_t:'Usage forecast',fc_ok:'At this rate your data lasts until your service ends, with about {m} left over.',fc_bad:'At this rate your data runs out in about {n}, {d} before your service ends.',fc_nolim:'At this rate your data runs out in about {n}.',fc_idle:'No usage in the last 7 days; your data is fine for now.',fc_avg:'Average daily use over the last 7 days: {r}',fc_less:'less than a day',er_gone:'This subscription link is not valid, or its service was removed. Check the link or message support.',er_down:'The server is not responding right now. Try again in a few minutes.',er_busy:'Too many requests. Try again in a minute.',er_sup:'Message support',fc_lu:'Used',fc_lp:'Projected by service end',of_m:'Could not reach the server; showing your last saved info ({t}).',lt_t:'Lite mode',lt_d:'Turns off animations, snow and glass effects so the page runs smoothly on slower phones.',in_t:'Install on your phone',in_d:'Add this page to your home screen like an app: it opens with one tap and shows your latest service info, even offline.',in_b:'Install app',in_ios:'In Safari, tap Share and choose “Add to Home Screen”.',xc_d:'{n} days until Christmas',xc_1:'Christmas is tomorrow!',xc_m:'Merry Christmas!',xc_n:'Happy New Year!',bt1:'{b} Service information',bt2:'A Different Experience in Connectivity and Management.',svc:'Service status',vol:'Remaining data',time:'Time left',unl:'Unlimited',nlv:'No data limit',nlt:'No time limit',of:'of',days:'days',active:'Active',disabled:'Disabled',limited:'Data used up',expired:'Expired',on_hold:'On hold',ok:'Your service is active.',no:'Your service is not active.',chart:'Usage chart',total:'Total',avg:'Average',peak:'Peak',hour:'hourly',day:'daily',month:'monthly',os:'Choose your OS',conn:'Connection / config',scan:'Scan to connect',qrt:'Subscription QR code',big:'Enlarge',copied:'Copied',used:'Used traffic',dl:'Download',cfg:'Add config',tut:'Tutorial',err:'Could not load subscription info.',retry:'Retry',n1:'Dashboard',n2:'Settings',stt:'Page settings',thm:'Theme',md:'Appearance',mdd:'Dark',mdl:'Light',thd:'Pick a color scheme. Every theme works in dark and light mode.',tm:'Black & White (default)',tv:'Cosmic Dream',tg:'Green',ty:'Yellow',tp:'Purple',tx:'Christmas',ui:'User information',lg:'Language',r:['24 hours','7 days','30 days','12 months','All'],u:['B','KB','MB','GB','TB']}};
-Object.assign(T.fa, {
-    remaining_title: 'یادآوری اشتراک',
-    remaining_time_est: 'زمان باقی‌مانده (تقریبی)',
-    remaining_close: 'بستن یادآوری اشتراک',
-});
-Object.assign(T.en, {
-    remaining_title: 'Subscription reminder',
-    remaining_time_est: 'Time left (estimated)',
-    remaining_close: 'Dismiss subscription reminder',
-});
+const T={fa:{nx_t:'تاریخ سرویس شما تمام شده است',nx_d:'مدت زمان سرویس شما به پایان رسیده است. برای خرید سرویس جدید یا تمدید سرویس، در تلگرام به پشتیبانی پیام بدهید.',nx_b:'خرید یا تمدید سرویس',nx_m:'تاریخ پایان:',nl_t:'حجم سرویس شما تمام شده است',nl_d:'حجم مصرفی سرویس شما به پایان رسیده است. برای خرید حجم یا تمدید سرویس، در تلگرام به پشتیبانی پیام بدهید.',nl_b:'خرید حجم و تمدید سرویس',nl_m:'مصرف:',nx_c:'بستن',n3:'پشتیبانی',sp_t:'پشتیبانی',sp_d:'برای هر سؤال یا مشکل در مورد سرویس، مستقیم در تلگرام به پشتیبانی پیام بدهید.',sp_open:'پشتیبانی باز است',sp_closed:'پشتیبانی بسته است',sp_mo:'الان در ساعت پشتیبانی هستیم؛ می‌توانید همین حالا پیام بدهید.',sp_mc:'الان خارج از ساعت پشتیبانی هستیم. لطفاً بعد از ساعت {o} (به وقت ایران) پیام بدهید.',sp_co:'{d} تا پایان ساعت پشتیبانی',sp_cc:'{d} تا شروع ساعت پشتیبانی',sp_go:'ارسال پیام در تلگرام',sp_h:'ساعات پشتیبانی',sp_ot:'۹ صبح',sp_ct:'۱۲ شب',sp_to:' تا ',sp_tz:'به وقت ایران',sp_n:'ساعت فعلی ایران',sp_c:'تهران',sp_hr:'ساعت',sp_mn:'دقیقه',sp_and:' و ',hello:'سلام، ',welcome:'به پنل کاربری سرویس خود خوش آمدید.',hk:'پنل کاربری',rm_t:'سرویس شما رو به پایان است',rm_d:'برای اینکه اتصال شما قطع نشود، پیش از تمام شدن سرویس آن را تمدید کنید.',rm_b:'تمدید سرویس',rm_x:'بستن یادآوری',fc_t:'پیش‌بینی مصرف',fc_ok:'با همین روند، حجم شما تا پایان سرویس کافی است و حدود {m} هم باقی می‌ماند.',fc_bad:'با همین روند، حجم شما حدود {n} دیگر تمام می‌شود؛ یعنی {d} زودتر از پایان سرویس.',fc_nolim:'با همین روند، حجم شما حدود {n} دیگر تمام می‌شود.',fc_idle:'در ۷ روز اخیر مصرفی نداشته‌اید؛ حجم شما فعلاً کافی است.',fc_avg:'میانگین مصرف روزانه در ۷ روز اخیر: {r}',fc_less:'کمتر از یک روز',er_gone:'این لینک اشتراک معتبر نیست یا سرویس آن حذف شده است. لینک را بررسی کنید یا به پشتیبانی پیام بدهید.',er_down:'سرور فعلاً پاسخ نمی‌دهد. چند دقیقه دیگر دوباره تلاش کنید.',er_busy:'تعداد درخواست‌ها زیاد بود. یک دقیقهٔ دیگر دوباره تلاش کنید.',er_sup:'پیام به پشتیبانی',fc_lu:'مصرف‌شده',fc_lp:'پیش‌بینی تا پایان سرویس',of_m:'اتصال به سرور برقرار نشد؛ آخرین اطلاعات ذخیره‌شده ({t}) نمایش داده می‌شود.',lt_t:'حالت سبک',lt_d:'انیمیشن‌ها، برف و افکت‌های شیشه‌ای خاموش می‌شوند تا صفحه روی گوشی‌های ضعیف روان‌تر باشد.',in_t:'نصب روی گوشی',in_d:'این صفحه را مثل یک اپ به صفحهٔ اصلی گوشی اضافه کنید تا با یک لمس باز شود و آخرین اطلاعات سرویس، حتی بدون اینترنت، در دسترس باشد.',in_b:'نصب اپ',in_ios:'در Safari دکمهٔ «اشتراک‌گذاری» را بزنید و «Add to Home Screen» را انتخاب کنید.',xc_d:'{n} روز تا کریسمس',xc_1:'فردا کریسمس است!',xc_m:'کریسمس مبارک!',xc_n:'سال نو مبارک!',bt1:'{b} اطلاعات سرویس',bt2:'تجربه‌ای متفاوت در اتصال و مدیریت.',svc:'وضعیت سرویس',vol:'حجم باقی‌مانده',time:'زمان باقی‌مانده',unl:'نامحدود',nlv:'بدون محدودیت حجم',nlt:'بدون محدودیت زمانی',of:'از',days:'روز',active:'فعال',disabled:'غیرفعال',limited:'حجم تمام شده',expired:'منقضی شده',on_hold:'در انتظار اتصال',ok:'سرویس شما در حال حاضر فعال است.',no:'سرویس شما فعال نیست.',chart:'نمودار مصرف',total:'کل مصرف',avg:'میانگین',peak:'پیک',hour:'ساعتی',day:'روزانه',month:'ماهانه',os:'انتخاب سیستم‌عامل',conn:'کد اتصال / کانفیگ',qrt:'کد QR اشتراک',big:'نمایش بزرگ',scan:'اسکن برای اتصال',copied:'کپی شد',used:'ترافیک مصرفی',dl:'دانلود',cfg:'افزودن کانفیگ',tut:'آموزش',err:'خطا در دریافت اطلاعات اشتراک.',retry:'تلاش دوباره',n2:'تنظیمات',stt:'تنظیمات صفحه',thm:'تم',md:'حالت نمایش',mdd:'تیره',mdl:'روشن',thd:'رنگ‌بندی صفحه را انتخاب کنید. همه تم‌ها با حالت تیره و روشن سازگارند.',tm:'سیاه و سفید (پیش‌فرض)',tv:'رویای کیهانی',tg:'سبز',ty:'زرد',tp:'بنفش',tx:'کریسمس',n1:'داشبورد',ui:'اطلاعات کاربر',lg:'زبان',r:['۲۴ ساعت','۷ روز','۳۰ روز','۱۲ ماه','همه'],u:['بایت','کیلوبایت','مگ','گیگ','ترابایت']},
+en:{nx_t:'Your service has expired',nx_d:'Your service period has ended. To buy a new service or renew your current one, message our support on Telegram.',nx_b:'Buy or renew service',nx_m:'Ended on',nl_t:'Your data is used up',nl_d:'You have used all the data in your plan. To buy more data or renew your service, message our support on Telegram.',nl_b:'Buy data & renew service',nl_m:'Used',nx_c:'Close',n3:'Support',sp_t:'Support',sp_d:'Have a question or a problem with your service? Message our Telegram support directly.',sp_open:'Support is open',sp_closed:'Support is closed',sp_mo:'We are within support hours — you can message us right now.',sp_mc:'We are outside support hours right now. Please message us after {o} (Iran time).',sp_co:'Closes in {d}',sp_cc:'Opens in {d}',sp_go:'Message on Telegram',sp_h:'Support hours',sp_ot:'9:00 AM',sp_ct:'midnight',sp_to:' – ',sp_tz:'Iran time',sp_n:'Current time in Iran',sp_c:'Tehran',sp_hr:'h',sp_mn:'min',sp_and:' ',hello:'Hello, ',welcome:'Welcome to your service user panel.',hk:'User panel',rm_t:'Your plan is running low',rm_d:'Renew before it runs out so your connection is not cut off.',rm_b:'Renew service',rm_x:'Dismiss reminder',fc_t:'Usage forecast',fc_ok:'At this rate your data lasts until your service ends, with about {m} left over.',fc_bad:'At this rate your data runs out in about {n}, {d} before your service ends.',fc_nolim:'At this rate your data runs out in about {n}.',fc_idle:'No usage in the last 7 days; your data is fine for now.',fc_avg:'Average daily use over the last 7 days: {r}',fc_less:'less than a day',er_gone:'This subscription link is not valid, or its service was removed. Check the link or message support.',er_down:'The server is not responding right now. Try again in a few minutes.',er_busy:'Too many requests. Try again in a minute.',er_sup:'Message support',fc_lu:'Used',fc_lp:'Projected by service end',of_m:'Could not reach the server; showing your last saved info ({t}).',lt_t:'Lite mode',lt_d:'Turns off animations, snow and glass effects so the page runs smoothly on slower phones.',in_t:'Install on your phone',in_d:'Add this page to your home screen like an app: it opens with one tap and shows your latest service info, even offline.',in_b:'Install app',in_ios:'In Safari, tap Share and choose “Add to Home Screen”.',xc_d:'{n} days until Christmas',xc_1:'Christmas is tomorrow!',xc_m:'Merry Christmas!',xc_n:'Happy New Year!',bt1:'{b} Service information',bt2:'A Different Experience in Connectivity and Management.',svc:'Service status',vol:'Remaining data',time:'Time left',unl:'Unlimited',nlv:'No data limit',nlt:'No time limit',of:'of',days:'days',active:'Active',disabled:'Disabled',limited:'Data used up',expired:'Expired',on_hold:'On hold',ok:'Your service is active.',no:'Your service is not active.',chart:'Usage chart',total:'Total',avg:'Average',peak:'Peak',hour:'hourly',day:'daily',month:'monthly',os:'Choose your OS',conn:'Connection / config',scan:'Scan to connect',qrt:'Subscription QR code',big:'Enlarge',copied:'Copied',used:'Used traffic',dl:'Download',cfg:'Add config',tut:'Tutorial',err:'Could not load subscription info.',retry:'Retry',n1:'Dashboard',n2:'Settings',stt:'Page settings',thm:'Theme',md:'Appearance',mdd:'Dark',mdl:'Light',thd:'Pick a color scheme. Every theme works in dark and light mode.',tm:'Black & White (default)',tv:'Cosmic Dream',tg:'Green',ty:'Yellow',tp:'Purple',tx:'Christmas',ui:'User information',lg:'Language',r:['24 hours','7 days','30 days','12 months','All'],u:['B','KB','MB','GB','TB']}};
 // support: Telegram ID + hours (24h clock, Iran time); keep texts sp_ot/sp_ct in sync with from/to
 const SUP=CFG.sup,BR=CFG.brand;
 // support hours text follows the settings: 9 -> "۹ صبح" / "9:00 AM", 24 -> "۱۲ شب" / "midnight"
@@ -991,7 +976,9 @@ let EK='',L=ls('lang')||'fa',R='24H',PD='hour',D=null,OS=[],U=[];
 const t=k=>{const v=T[L][k];return typeof v=='string'?v.replace(/\{b\}/g,BR):v||k},LC=()=>L=='fa'?'fa-IR':'en-US',nf=(n,m=1)=>(+n).toLocaleString(LC(),{maximumFractionDigits:m});
 const fmt=b=>{b=+b||0;let i=0;while(b>=1024&&i<4){b/=1024;i++}return nf(b,i>2?2:i==2?0:1)+' '+T[L].u[i]};
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
-const exp=subscriptionTimestamp;
+// panel dates: Unix seconds or ms (number or numeric string), or a date string; ISO without a zone is UTC. Missing/invalid/unlimited -> 0
+const exp=v=>{if(typeof v=='string'){v=v.trim();if(!/^[+-]?\d+(\.\d+)?$/.test(v)){const x=Date.parse(/^\d{4}-\d\d-\d\dT[\d:.]+$/.test(v)?v+'Z':v);return x>0?x:0}v=+v}
+if(typeof v!='number'||!(v>0))return 0;v=v<1e12?v*1e3:v;return v<=864e13?v:0};
 const toast=m=>{const x=$('#toast');x.textContent=m;x.classList.add('s');setTimeout(()=>x.classList.remove('s'),1500)};
 function cp(x){const f=()=>{const a=document.createElement('textarea');a.value=x;document.body.appendChild(a);a.select();try{document.execCommand('copy')}catch(e){}a.remove()};navigator.clipboard?navigator.clipboard.writeText(x).catch(f):f();toast(t('copied'))}
 function qrInto(el,x,s){el.innerHTML='';if(window.QRCode){try{new QRCode(el,{text:x,width:s,height:s,correctLevel:QRCode.CorrectLevel.L});return}catch(e){}}el.textContent=x}
@@ -1016,7 +1003,7 @@ $('#v3').textContent=ex?(dl>0?nf(dl,0)+' '+t('days'):t('expired')):t('unl');$('#
 $('#c1').dataset.s=s;document.documentElement.dataset.svc=ok?'ok':'bad';
 {const rm=lim?Math.max(d.data_limit-(d.used_traffic||0),0)/d.data_limit:1;$('#s2').dataset.tone=lim?(rm>.3?'ok':rm>.1?'warn':'bad'):'mute';$('#s3').dataset.tone=ex?(dl>7?'ok':dl>3?'warn':'bad'):'mute'}
 $('#used').textContent=fmt(d.lifetime_used_traffic||d.used_traffic);$('#sl').textContent=SUB;
-oses();draw();notice();remainingNotice();fcView();offView()}
+oses();draw();notice();rmView();fcView();offView()}
 // ----- expiry / data-limit notice: text follows the page language (view() re-runs on every language switch); colors follow the theme CSS variables -----
 let NX=0;
 const nxClose=()=>{$('#nx').hidden=true};
@@ -1033,84 +1020,24 @@ document.documentElement.classList.contains('ld')?setTimeout(go,550):go()}
 $('#nxk').onclick=nxClose;
 $('#nx').addEventListener('click',e=>{if(e.target.id=='nx')nxClose()});
 document.addEventListener('keydown',e=>{if($('#nx').hidden)return;if(e.key=='Escape'){nxClose();return}if(e.key=='Tab'){const f=[$('#nxa'),$('#nxk')],i=f.indexOf(document.activeElement);e.preventDefault();f[(i+(e.shiftKey?-1:1)+f.length)%f.length].focus()}});
-// ----- remaining allowance: dismiss each metric for its current plan or data cycle -----
-const remainingDismissed = {};
-let remainingVisible = [];
-
-function subscriptionTimestamp(value) {
-    if (typeof value === 'string') {
-        value = value.trim();
-        if (!value) return 0;
-        if (/^[+-]?\d+(?:\.\d+)?$/.test(value)) {
-            value = Number(value);
-        } else {
-            // Panel dates without a timezone are UTC; keep explicit offsets intact.
-            const timestamp = Date.parse(/^\d{4}-\d{2}-\d{2}T[\d:.]+$/.test(value) ? value + 'Z' : value);
-            return Number.isFinite(timestamp) && timestamp > 0 ? timestamp : 0;
-        }
-    }
-    if (typeof value !== 'number' || !Number.isFinite(value) || value <= 0) return 0;
-    const timestamp = value < 1e12 ? value * 1e3 : value;
-    return Number.isFinite(new Date(timestamp).getTime()) ? timestamp : 0;
-}
-
-function remainingNotice() {
-    const now = Date.now();
-    const end = subscriptionTimestamp(D.expire);
-    const limit = +D.data_limit;
-    const used = +D.used_traffic;
-    const metrics = {data: null, time: null};
-    const active = !OFF && (D.status || 'active') === 'active' &&
-        !(end > 0 && end <= now) && !(limit > 0 && used >= limit);
-
-    if (active) {
-        if (Number.isFinite(limit) && limit > 0 && D.used_traffic != null && Number.isFinite(used) && used >= 0) {
-            const pastUsage = Math.max(0, (+D.lifetime_used_traffic || 0) - used);
-            metrics.data = {
-                ratio: (limit - used) / limit,
-                cycle: JSON.stringify([D.created_at || '', end || 0, limit, pastUsage]),
-            };
-        }
-
-        if (end > now) {
-            const periodStart = subscriptionTimestamp(D.period_started_at) || (CFG.planDays > 0 ? end - CFG.planDays * 864e5 : 0);
-            const start = periodStart || subscriptionTimestamp(D.created_at);
-            if (start > 0 && start <= now) {
-                metrics.time = {
-                    ratio: (end - now) / (end - start),
-                    cycle: JSON.stringify([start, end]),
-                    estimated: !periodStart,
-                };
-            }
-        }
-    }
-
-    remainingVisible = [];
-    const percent = new Intl.NumberFormat(LC(), {style: 'percent', maximumFractionDigits: 1});
-    for (const [kind, metric] of Object.entries(metrics)) {
-        const row = $('#remaining-' + kind);
-        const key = 'remaining-notice:' + P + ':' + kind;
-        row.hidden = !metric || metric.ratio <= 0 || metric.ratio > .9 ||
-            (remainingDismissed[key] || ls(key)) === metric.cycle;
-        if (row.hidden) continue;
-
-        remainingVisible.push([key, metric.cycle]);
-        if (kind === 'time') row.querySelector('.mut').textContent = t(metric.estimated ? 'remaining_time_est' : 'time');
-        row.querySelector('b').textContent = percent.format(metric.ratio);
-        row.querySelector('i').style.width = metric.ratio * 100 + '%';
-    }
-    $('#remaining-dismiss').setAttribute('aria-label', t('remaining_close'));
-    $('#remaining-notice').hidden = !remainingVisible.length;
-}
-
-$('#remaining-dismiss').onclick = () => {
-    for (const [key, cycle] of remainingVisible) {
-        remainingDismissed[key] = cycle;
-        ls(key, cycle);
-    }
-    remainingNotice();
-    $('#hello').focus({preventScroll: true});
-};
+// ----- running-low reminder: data <=30% or <=7 days left (the same points where the chips turn amber; <=10% / <=3 days is red).
+// Closing it hides it in this browser until something gets worse or the plan changes (renewal, new data limit, data reset).
+const rmT=(x,w,b)=>x<=b?'bad':x<=w?'warn':'';
+function rmGet(d,now){const ex=exp(d.expire),lim=+d.data_limit>0?+d.data_limit:0,used=Math.max(+d.used_traffic||0,0);
+if((d.status||'active')!='active'||ex&&ex<=now||lim&&used>=lim)return null;
+const st=ex&&(exp(d.period_started_at)||(CFG.planDays>0?ex-CFG.planDays*864e5:0)||exp(d.created_at)),
+v=lim?{t:rmT((lim-used)/lim,.3,.1),f:(lim-used)/lim,n:lim-used,of:lim}:null,
+y=ex?{t:rmT((ex-now)/864e5,7,3),f:st&&st<now?(ex-now)/(ex-st):null,n:Math.ceil((ex-now)/864e5)}:null;
+if(!(v&&v.t||y&&y.t))return null;
+return{v:v&&v.t?v:null,d:y&&y.t?y:null,t:v&&v.t=='bad'||y&&y.t=='bad'?'bad':'warn',k:[ex,lim,Math.max((+d.lifetime_used_traffic||0)-used,0),v&&v.t,y&&y.t].join('|')}}
+let RM='';
+function rmView(){const e=$('#rm'),m=D&&!OFF&&rmGet(D,Date.now());RM=m?m.k:'';
+if(!m||ls('rm:'+P)==m.k){e.hidden=true;return}
+e.dataset.tone=m.t;
+for(const[id,x,s]of[['#rmv',m.v,m.v&&fmt(m.v.n)+' '+t('of')+' '+fmt(m.v.of)],['#rmd',m.d,m.d&&nf(m.d.n,0)+' '+t('days')]]){const r=$(id);r.hidden=!x;if(!x)continue;
+r.dataset.tone=x.t;r.querySelector('b').textContent=s;const b=r.querySelector('.rm-bar');b.hidden=x.f==null;b.firstChild.style.width=Math.min(Math.max(x.f,0),1)*100+'%'}
+$('#rma').href='https://t.me/'+SUP.id;$('#rmx').setAttribute('aria-label',t('rm_x'));e.hidden=false}
+$('#rmx').onclick=()=>{ls('rm:'+P,RM);rmView();$('#hello').focus({preventScroll:true})};
 const su=u=>/^\s*(javascript|data|vbscript):/i.test(u)?'#':u;
 const oi=n=>/ios|iphone|ipad|apple|mac/i.test(n)?'apple':/android/i.test(n)?'android':/win/i.test(n)?'windows':/linux/i.test(n)?'linux':'device';
 function oses(){$('#ol').innerHTML=OS.map(o=>`<details><summary><span class="osi" data-os="${oi(o.engName||'')}"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#os-${oi(o.engName||'')}"/></svg></span>${esc(L=='fa'?o.name:o.engName)}</summary><div class="in">${(o.apps||[]).map(a=>`<div class="a1"><b>${esc(a.name)}</b><p class="mut">${esc((L=='fa'?a.faDescription:a.description)||'')}</p><div class="acts">${a.downloadLink&&!a.isAd?`<a class="btn dl" target="_blank" rel="noopener" href="${esc(su(a.downloadLink))}">${t('dl')}</a>`:''}${a.configLink?`<a class="btn cfg" href="${esc(su(a.configLink.replace('{url}',SUB)))}">${t('cfg')}</a>`:''}${a.videoLink?`<a class="btn tut" target="_blank" rel="noopener" href="${esc(su(a.videoLink))}">${t('tut')}</a>`:''}</div></div>`).join('')}</div></details>`).join('')}
@@ -1127,7 +1054,7 @@ let UQ=0,UC;
 async function usage(){const q=++UQ,n=new Date(),s=new Date(n);let pd='day';UC&&UC.abort();
 if(R=='24H'){s.setTime(n-864e5);pd='hour'}else if(R=='7D'){s.setDate(n.getDate()-6);s.setHours(0,0,0,0)}else if(R=='30D'){s.setDate(n.getDate()-29);s.setHours(0,0,0,0)}else if(R=='12M'){s.setDate(1);s.setMonth(n.getMonth()-11);s.setHours(0,0,0,0);pd='month'}else{s.setTime(0);pd='month'}
 let u=[],ok=true;
-if(D.lifetime_used_traffic||D.used_traffic){for(let i=0;i<2;i++){try{const c=UC=new AbortController(),j=await jget(P+'/usage?'+new URLSearchParams({period:pd,start:s.toISOString(),end:n.toISOString()}),1e4,c),st=j.stats||{};u=(st[-1]||Object.values(st)[0]||[]).map(x=>({d:new Date(subscriptionTimestamp(x.period_start)),v:x.total_traffic||0})).filter(x=>x.d.getTime()>0);ok=true;break}catch(e){if(q!=UQ)return;ok=false;if(!i){await new Promise(f=>setTimeout(f,700));if(q!=UQ)return}}}}
+if(D.lifetime_used_traffic||D.used_traffic){for(let i=0;i<2;i++){try{const c=UC=new AbortController(),j=await jget(P+'/usage?'+new URLSearchParams({period:pd,start:s.toISOString(),end:n.toISOString()}),1e4,c),st=j.stats||{};u=(st[-1]||Object.values(st)[0]||[]).map(x=>({d:new Date(exp(x.period_start)),v:x.total_traffic||0})).filter(x=>x.d.getTime()>0);ok=true;break}catch(e){if(q!=UQ)return;ok=false;if(!i){await new Promise(f=>setTimeout(f,700));if(q!=UQ)return}}}}
 if(q!=UQ)return;
 U=u;PD=pd;const sc=$('#stats');
 if(ok)sc.dataset.ok=1;else if(sc.dataset.ok)toast(t('err'));else sc.hidden=true;
@@ -1194,7 +1121,7 @@ let FC=null;
 const dys=n=>n<1?t('fc_less'):nf(Math.floor(n),0)+' '+(L=='en'&&Math.floor(n)==1?'day':t('days'));
 async function fcLoad(){if(!(D&&D.data_limit>0)||OFF)return;const n=new Date(),s=new Date(n);s.setDate(n.getDate()-6);s.setHours(0,0,0,0);
 try{const j=await jget(P+'/usage?'+new URLSearchParams({period:'day',start:s.toISOString(),end:n.toISOString()}),1e4),st=j.stats||{},
-a=(st[-1]||Object.values(st)[0]||[]).map(x=>({d:new Date(subscriptionTimestamp(x.period_start)),v:+x.total_traffic||0})).filter(x=>x.d.getTime()>0),f=a.find(x=>x.v>0);
+a=(st[-1]||Object.values(st)[0]||[]).map(x=>({d:new Date(exp(x.period_start)),v:+x.total_traffic||0})).filter(x=>x.d.getTime()>0),f=a.find(x=>x.v>0);
 FC={r:f?a.reduce((q,x)=>q+(x.d>=f.d?x.v:0),0)/Math.max((n-f.d)/864e5,1):0};fcView()}catch(e){}}
 function fcView(){const e=$('#fc'),d=D;if(!e)return;let show=false;
 if(FC&&d&&d.data_limit>0){const lim=d.data_limit,used=d.used_traffic||0,rem=Math.max(lim-used,0),ex=exp(d.expire),dl=ex?(ex-Date.now())/864e5:0,r=FC.r;
