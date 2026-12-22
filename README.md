@@ -253,8 +253,8 @@ timestamp عددی به‌شکل عدد یا رشته پذیرفته می‌شو
 ```php
 'apps' => [
     ['os' => 'android', 'name' => 'v2rayNG', 'icon' => 'v2rayng', 'on' => 'fab', 'price' => '',
-     'get' => 'https://play.google.com/store/apps/details?id=com.v2ray.ang',
-     'add' => 'v2rayng://install-config?url={url}'],
+     'get' => 'https://github.com/2dust/v2rayNG/releases/latest',
+     'add' => 'v2rayng://install-config?url={url}', 'file' => 'universal.apk'],
 ],
 ```
 
@@ -263,6 +263,7 @@ timestamp عددی به‌شکل عدد یا رشته پذیرفته می‌شو
 - `os`: یکی از `android`، `ios`، `windows`، `mac` یا `linux`
 - `get`: صفحهٔ دانلود؛ `price`: قیمت (خالی یعنی رایگان)
 - `add`: لینکی که سرویس را با یک لمس وارد برنامه می‌کند؛ `{url}` با لینک اشتراک، `{enc}` با همان لینک به‌شکل URL-encoded و `{brand}` با نام برند جایگزین می‌شود. اگر خالی باشد، کاربر لینک را کپی می‌کند
+- `file` (اختیاری): وقتی صفحهٔ دانلود چند فایل دارد، آخرِ نام فایل درست؛ در راهنما به کاربر گفته می‌شود
 - `on`: تصویر و متن قدم «روشن کردن»: `fab` (دکمهٔ گرد)، `slide` (کشیدن)، `connect`، `start`، `sw` (کلید) یا `bar` (پروکسی سیستم در v2rayN)
 - `icon`: یکی از `v2rayng`، `v2box`، `singbox`، `shadowrocket`، `v2rayn`، `flclash` یا آدرس `https` یک تصویر
 - لینک‌هایی که با `javascript:`، `data:` یا `vbscript:` شروع شوند نادیده گرفته می‌شوند.
