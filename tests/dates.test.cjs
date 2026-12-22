@@ -15,6 +15,7 @@ const parser = section('const exp=', '\nconst toast=');
 const state = section('const rmT=', '\n// ----- devices and apps');
 const device = section('const devOf=', '\nconst DEV=');
 const clock = section('const clk=', '\nlet HQ=');
+const online = section('const CN=', '\nconst onl=');
 const zeros = section('const fill=', '\nlet V=');
 const usage = section('let UQ=0,UC,UL=1;', '\n// ----- pages, language, theme');
 const forecast = section('async function fcLoad()', '\nfunction fcView()');
@@ -36,8 +37,8 @@ function harness(now = new Date('2026-01-08T00:00:00Z'), range = '24H', rows = [
             return {stats: {'-1': rows}};
         },
     });
-    vm.runInContext(parser + '\n' + state + '\n' + device + '\n' + clock + '\n' + zeros + '\n' + usage + '\n' + forecast +
-        '\nglobalThis.parseExpiry = exp; Object.assign(globalThis, {svc, devOf, clk, fill});', context);
+    vm.runInContext(parser + '\n' + state + '\n' + device + '\n' + clock + '\n' + online + '\n' + zeros + '\n' + usage + '\n' + forecast +
+        '\nglobalThis.parseExpiry = exp; Object.assign(globalThis, {svc, devOf, clk, fill, seen});', context);
     return {context, requests};
 }
 
@@ -180,6 +181,39 @@ test('device clock: up to 90 seconds is fine, more is ahead or behind, no server
     assert.equal(clk(server, server + 300000), 300);
     assert.equal(clk(server, server - 300000), -300);
     assert.equal(clk(NaN, server), null);
+});
+
+describe('connection confirmation', () => {
+    const {seen} = harness().context, now = Date.parse('2026-01-08T00:00:00Z'), sec = 1000;
+
+    test('a first connection, or one after being offline, is confirmed', () => {
+        for (const before of [0, now - 3600 * sec]) {
+            const c = {off: 0};
+            assert.equal(seen(c, before, now), false);
+            assert.equal(seen(c, before, now + 10 * sec), false);
+            assert.equal(seen(c, now + 14 * sec, now + 15 * sec), true);
+        }
+    });
+
+    test('a device that was already connected is not mistaken for a new one', () => {
+        const c = {off: 0};
+        for (let s = 0; s <= 600; s += 5) assert.equal(seen(c, now + (s - s % 60) * sec, now + s * sec), false, `${s}s`);
+    });
+
+    test('it is confirmed once that device has gone and a new connection starts', () => {
+        const c = {off: 0};
+        assert.equal(seen(c, now, now + 10 * sec), false);
+        assert.equal(seen(c, now, now + 200 * sec), false);
+        assert.equal(seen(c, now + 230 * sec, now + 235 * sec), true);
+    });
+});
+
+test('tutorials have the same topics and number of steps in both languages', () => {
+    const T = vm.runInNewContext(section('const T={', '\nconst SUP=').replace('const T=', 'T='), {});
+    const shape = l => Object.fromEntries(Object.entries(T[l].tp).map(([k, v]) => [k, v.st.length]));
+    assert.deepEqual({...shape('fa')}, {...shape('en')});
+    const keys = l => Object.keys(T[l]).sort();
+    assert.deepEqual([...keys('fa')], [...keys('en')]);
 });
 
 test('missing chart buckets become zeros, months of different length do not', () => {
