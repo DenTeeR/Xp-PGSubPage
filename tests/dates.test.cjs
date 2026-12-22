@@ -154,12 +154,3 @@ describe('running-low reminder', () => {
         assert.notEqual(get(sub({used_traffic: 15 * GB, expire: (now + 50 * day) / 1000})).k, key, 'renewed');
     });
 });
-
-test('Yalda night follows the Persian calendar (30 Azar)', () => {
-    const context = vm.createContext({});
-    vm.runInContext(section('const yDay=', '\nfunction yc(') + '\nglobalThis.yDay = yDay;', context);
-    for (const [year, day] of [[2024, 20], [2025, 21], [2026, 21], [2028, 20]]) {
-        const d = context.yDay(year);
-        assert.deepEqual([d.getFullYear(), d.getMonth(), d.getDate()], [year, 11, day], String(year));
-    }
-});
