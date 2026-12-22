@@ -23,17 +23,19 @@
         // Apps page: the first app of every device is the recommended one.
         // os: android | ios | windows | mac | linux     get: download page     price: '' = free
         // add: one-tap link that sends the subscription to the app ({url}, {enc} = URL-encoded, {brand}); '' = the user copies the link
+        // file: optional, how the name of the right file ends when the download page lists many files
         // on: what the "turn it on" step shows: fab | slide | connect | start | sw | bar
         // icon: v2rayng | v2box | singbox | shadowrocket | v2rayn | flclash, or an https image address
         'apps' => [
-            ['os' => 'android', 'name' => 'v2rayNG',      'icon' => 'v2rayng',      'on' => 'fab',     'price' => '',      'get' => 'https://play.google.com/store/apps/details?id=com.v2ray.ang', 'add' => 'v2rayng://install-config?url={url}'],
+            ['os' => 'android', 'name' => 'v2rayNG',      'icon' => 'v2rayng',      'on' => 'fab',     'price' => '',      'get' => 'https://github.com/2dust/v2rayNG/releases/latest', 'add' => 'v2rayng://install-config?url={url}', 'file' => 'universal.apk'],
             ['os' => 'android', 'name' => 'V2Box',        'icon' => 'v2box',        'on' => 'connect', 'price' => '',      'get' => 'https://play.google.com/store/apps/details?id=dev.hexasoftware.v2box', 'add' => 'v2box://install-sub?url={url}&name={brand}'],
             ['os' => 'android', 'name' => 'sing-box',     'icon' => 'singbox',      'on' => 'start',   'price' => '',      'get' => 'https://play.google.com/store/apps/details?id=io.nekohasekai.sfa', 'add' => 'sing-box://import-remote-profile?url={enc}#{brand}'],
             ['os' => 'ios',     'name' => 'V2Box',        'icon' => 'v2box',        'on' => 'slide',   'price' => '',      'get' => 'https://apps.apple.com/us/app/v2box-v2ray-client/id6446814690', 'add' => 'v2box://install-sub?url={url}&name={brand}'],
-            ['os' => 'ios',     'name' => 'sing-box',     'icon' => 'singbox',      'on' => 'start',   'price' => '',      'get' => 'https://apps.apple.com/us/app/sing-box-vt/id6673731168', 'add' => 'sing-box://import-remote-profile?url={enc}#{brand}'],
+            ['os' => 'ios',     'name' => 'sing-box',     'icon' => 'singbox',      'on' => 'start',   'price' => '',      'get' => 'https://apps.apple.com/us/app/sing-box-mt/id6785326793', 'add' => 'sing-box://import-remote-profile?url={enc}#{brand}'],
             ['os' => 'ios',     'name' => 'Shadowrocket', 'icon' => 'shadowrocket', 'on' => 'sw',      'price' => '$2.99', 'get' => 'https://apps.apple.com/us/app/shadowrocket/id932747118', 'add' => ''],
             ['os' => 'windows', 'name' => 'v2rayN',       'icon' => 'v2rayn',       'on' => 'bar',     'price' => '',      'get' => 'https://github.com/2dust/v2rayN/releases/latest', 'add' => ''],
             ['os' => 'windows', 'name' => 'FlClash',      'icon' => 'flclash',      'on' => 'start',   'price' => '',      'get' => 'https://github.com/chen08209/FlClash/releases/latest', 'add' => 'clash://install-config?url={enc}'],
+            ['os' => 'mac',     'name' => 'V2Box',        'icon' => 'v2box',        'on' => 'connect', 'price' => '',      'get' => 'https://apps.apple.com/us/app/v2box-v2ray-client/id6446814690', 'add' => 'v2box://install-sub?url={url}&name={brand}'],
             ['os' => 'mac',     'name' => 'v2rayN',       'icon' => 'v2rayn',       'on' => 'bar',     'price' => '',      'get' => 'https://github.com/2dust/v2rayN/releases/latest', 'add' => ''],
             ['os' => 'mac',     'name' => 'FlClash',      'icon' => 'flclash',      'on' => 'start',   'price' => '',      'get' => 'https://github.com/chen08209/FlClash/releases/latest', 'add' => 'clash://install-config?url={enc}'],
             ['os' => 'linux',   'name' => 'FlClash',      'icon' => 'flclash',      'on' => 'start',   'price' => '',      'get' => 'https://github.com/chen08209/FlClash/releases/latest', 'add' => 'clash://install-config?url={enc}'],
@@ -646,7 +648,7 @@ fa:{n1:'داشبورد',na:'برنامه‌ها',n3:'پشتیبانی',n2:'تن�
  os:{android:'اندروید',ios:'آیفون',windows:'ویندوز',mac:'مک',linux:'لینوکس'},you:'دستگاه شما: {o}',rec:'پیشنهاد ما',pick:'انتخاب شما',free:'رایگان',a_one:'افزودن با یک لمس',a_cp:'افزودن با کپی لینک',others:'گزینه‌های دیگر',other_os:'این برنامه برای {o} است. این صفحه را روی همان دستگاه باز کنید.',
  s1:'نصب برنامه',s2:'افزودن سرویس',s2c:'کپی لینک سرویس',s3:'روشن کردن اتصال',s_ok:'انجام شد',s_dl:'دانلود',s_one:'با یک لمس',s_pic:'با تصویر',s_v:'بعد در برنامه Ctrl+V',pics:'راهنمای تصویری',
  step:'قدم {i} از ۳',close:'بستن',back:'قبلی',
- g1:'{a} را نصب کنید',g1d:'دکمهٔ پایین، صفحهٔ دانلود را باز می‌کند. بعد از نصب به همین صفحه برگردید.',g1p:'در صفحهٔ دانلود، فایل مناسب {o} را بگیرید و نصب کنید. بعد به همین صفحه برگردید.',g1b:'دانلود برنامه',g1n:'نصب شد، قدم بعد',g1s:'قبلاً نصب کرده‌ام',
+ g1:'{a} را نصب کنید',g1d:'دکمهٔ پایین، صفحهٔ دانلود را باز می‌کند. بعد از نصب به همین صفحه برگردید.',g1p:'در صفحهٔ دانلود، فایل مناسب {o} را بگیرید و نصب کنید. بعد به همین صفحه برگردید.',g1f:'در صفحهٔ دانلود، فایلی را بگیرید که آخر اسمش {f} است. بعد آن را نصب کنید و به همین صفحه برگردید.',g1b:'دانلود برنامه',g1n:'نصب شد، قدم بعد',g1s:'قبلاً نصب کرده‌ام',
  g2:'سرویس را اضافه کنید',g2d:'دکمهٔ پایین را بزنید تا سرویس شما وارد {a} شود. اگر اجازه خواست، قبول کنید.',g2c:'لینک را کپی کنید',g2cd:'لینک سرویس را کپی کنید و در {a} جای‌گذاری (Paste) کنید.',g2v:'لینک را کپی کنید، پنجرهٔ {a} را باز کنید و Ctrl+V بزنید.',g2b:'افزودن به {a}',g2cb:'کپی لینک',g2n:'اضافه شد، قدم بعد',g2s:'باز نشد؟ لینک را کپی کنید',
  on:{fab:['دکمهٔ گرد را بزنید','یک سرور انتخاب کنید، بعد دکمهٔ گرد پایین برنامه را بزنید.'],slide:['دکمه را بکشید','از پایین وارد Configs شوید، یک سرور انتخاب کنید و دکمهٔ اتصال را بکشید.'],connect:['دکمهٔ اتصال را بزنید','از پایین وارد Configs شوید، یک سرور انتخاب کنید و دکمهٔ اتصال را بزنید.'],start:['دکمهٔ شروع را بزنید','در صفحهٔ Dashboard برنامه، دکمهٔ شروع را بزنید.'],sw:['کلید اتصال را روشن کنید','در صفحهٔ اصلی برنامه، یک سرور انتخاب کنید و کلید اتصال را روشن کنید.'],bar:['پروکسی را روشن کنید','اشتراک را به‌روزرسانی کنید، یک سرور انتخاب کنید و پایین برنامه Set system proxy را بزنید.']},
  g3b:'وصل شدم',g3ok:'عالی! از سرویس لذت ببرید.',stuck:'گیر کردم',here:'اینجا',server:'سرور {n}',install:'نصب',sv:'سرویس شما',
@@ -673,7 +675,7 @@ en:{n1:'Dashboard',na:'Apps',n3:'Support',n2:'Settings',to_lang:'فارسی',hel
  os:{android:'Android',ios:'iPhone',windows:'Windows',mac:'Mac',linux:'Linux'},you:'Your device: {o}',rec:'Our pick',pick:'Your choice',free:'Free',a_one:'One-tap setup',a_cp:'Set up by copying the link',others:'Other options',other_os:'This app is for {o}. Open this page on that device.',
  s1:'Install the app',s2:'Add the service',s2c:'Copy service link',s3:'Turn it on',s_ok:'Done',s_dl:'Download',s_one:'One tap',s_pic:'With pictures',s_v:'Then Ctrl+V in the app',pics:'Picture guide',
  step:'Step {i} of 3',close:'Close',back:'Previous',
- g1:'Install {a}',g1d:'The button below opens the download page. Come back here after installing.',g1p:'On the download page, get the file for {o} and install it. Then come back here.',g1b:'Download app',g1n:'Installed, next',g1s:'I already have it',
+ g1:'Install {a}',g1d:'The button below opens the download page. Come back here after installing.',g1p:'On the download page, get the file for {o} and install it. Then come back here.',g1f:'On the download page, get the file whose name ends with {f}. Install it, then come back here.',g1b:'Download app',g1n:'Installed, next',g1s:'I already have it',
  g2:'Add your service',g2d:'Tap the button below to send your service to {a}. If it asks for permission, accept.',g2c:'Copy the link',g2cd:'Copy the service link and paste it in {a}.',g2v:'Copy the link, open the {a} window and press Ctrl+V.',g2b:'Add to {a}',g2cb:'Copy link',g2n:'Added, next',g2s:'Didn’t open? Copy the link',
  on:{fab:['Tap the round button','Pick a server, then tap the round button at the bottom of the app.'],slide:['Slide to connect','Open Configs at the bottom, pick a server and slide the connect button.'],connect:['Tap the connect button','Open Configs at the bottom, pick a server and tap the connect button.'],start:['Press start','Press the start button on the app’s Dashboard page.'],sw:['Turn the switch on','On the app’s main page, pick a server and turn the connection switch on.'],bar:['Turn the proxy on','Update the subscription, pick a server and choose Set system proxy at the bottom.']},
  g3b:'I’m connected',g3ok:'Great! Enjoy your service.',stuck:'I’m stuck',here:'Here',server:'Server {n}',install:'Install',sv:'Your service',
@@ -754,8 +756,8 @@ if(i==1)b=`<div class="mid">${logo(a)}<bdi>${esc(a.name)}</bdi><span class="hit"
 else if(i==2)b=a.add?`${bar}<div class="mid">${logo(a)}<span class="hit">${ic('ok')}${t('sv')}</span></div>`:`${bar}<div class="mid"><div class="kb">${w?`<span class="hit">${a.os=='mac'?'⌘':'Ctrl'}</span>+<span class="hit">V</span>`:`<span class="hit">Paste</span>`}</div>${t('sv')}</div>`;
 else b=bar+(a.on=='sw'?`<div class="hit sw2">Connect</div>${sv}`:a.on=='slide'?`${sv}<div class="hit wide">Slide to Connect ›</div>`:a.on=='connect'?`${sv}<div class="hit wide">Connect</div>`:a.on=='bar'?`${sv}<div class="hit wide">Set system proxy</div>`:`${a.on=='start'?'':sv}<span class="lb">${t('here')}</span><div class="hit fab">${ic('play')}</div>`);
 return`<div class="dev ${w?'win':''}" aria-hidden="true">${b}</div>`};
-function gd(){const{a,i,hit}=G,o=t('os.'+a.os),v={a:esc(a.name),o},w=PC(a.os),on=t('on.'+(a.on||'start'));
-const h=i==1?t('g1',v):i==2?t(a.add?'g2':'g2c',v):on[0],d=i==1?t(w?'g1p':'g1d',v):i==2?t(a.add?'g2d':w?'g2v':'g2cd',v):on[1];
+function gd(){const{a,i,hit}=G,o=t('os.'+a.os),v={a:esc(a.name),o,f:`<bdi>${esc(a.file||'')}</bdi>`},w=PC(a.os),on=t('on.'+(a.on||'start'));
+const h=i==1?t('g1',v):i==2?t(a.add?'g2':'g2c',v):on[0],d=i==1?t(a.file?'g1f':w?'g1p':'g1d',v):i==2?t(a.add?'g2d':w?'g2v':'g2cd',v):on[1];
 const main=i==3?`<button type="button" data-do="gok">${t('g3b')}</button>`:hit?`<button type="button" data-do="gnext">${t(i==1?'g1n':'g2n')}</button>`:i==1?`<a data-do="g1" href="${esc(safe(a.get))}" target="_blank" rel="noopener noreferrer">${t('g1b')}</a>`:a.add?`<a data-do="g2" href="${esc(link(a))}">${t('g2b',v)}</a>`:`<button type="button" data-do="g2c">${t('g2cb')}</button>`;
 put($('#gd'),`<div class="pw"><div class="pg" aria-hidden="true">${[1,2,3].map(n=>`<i class="${n<=i?'f':''}"></i>`).join('')}</div><div class="ph">${logo(a)}<span>${t('step',{i:nf(i,0)})}</span>${i>1?`<button type="button" class="x" data-do="gback" aria-label="${t('back')}">${ic('go',L=='fa'?'rt':'')}</button>`:''}<button type="button" class="x" data-do="close" aria-label="${t('close')}">${ic('x')}</button></div>
 <h1 id="gh" tabindex="-1">${h}</h1><p class="d">${d}</p>${i==1&&!hit?`<button type="button" class="d2" data-do="gnext">${t('g1s')}</button>`:i==2&&a.add?`<button type="button" class="d2" data-do="g2c">${t('g2s')}</button>`:''}${scr(a,i)}
@@ -772,7 +774,7 @@ ${ph?'<div class="q" data-qr></div>':`<div class="lk">${esc(SUB)}</div>`}<p>${t(
 // ----- troubleshooter: link, service, data and device clock; the first problem found gets the fix -----
 // clock: more than 90 seconds off breaks some connection types (server time comes from the Date header, one-second resolution)
 const clk=(srv,now)=>{const d=(now-srv)/1e3;return!srv||isNaN(srv)?null:Math.abs(d)>90?d:0};
-let HQ=0,HR=[];
+let HQ=0,HR=[],RDY=0; // RDY: the first load is finished, so the check runs once and not twice
 const ckRow=([ok,b,s])=>`<div class="li ${ok==null?'wait':ok?'':'bad'}"><span class="m">${ok==null?'':ok?ic('ok'):'!'}</span><span><b>${b}</b><small>${s}</small></span></div>`;
 async function help(){const q=++HQ;$('#fix').innerHTML='';$('#ck').innerHTML=[1,2,3,4].map(i=>ckRow([null,t('k'+i),t('wait')])).join('');
 let code=0,srv=0,now=0;const c=new AbortController(),tm=setTimeout(()=>c.abort(),1e4),pause=new Promise(f=>setTimeout(f,rm()?0:700));
@@ -869,7 +871,7 @@ else{h.textContent=t({ap:'na',su:'n3',se:'n2',hp:'h_t',er:'er_t'}[p]);b.textCont
 $('#ftu').textContent=AT?t('upd',{t:new Date(AT).toLocaleTimeString(LC(),{hour:'2-digit',minute:'2-digit',hour12:false})}):''}
 function nav(go){const p=page();for(const i of['er','ui','ap','su','se','hp'])$('#'+i).hidden=i!=p||i=='er'&&!EK;
 $('#nav').innerHTML=[['#home','home','n1'],['#apps','grid','na'],['#support','chat','n3'],['#settings','gear','n2']].map(([h,i,k])=>`<a href="${h}" ${(p=='ui'||p=='er'?'#home':p=='hp'?'#apps':location.hash)==h?'aria-current="page"':''}>${ic(i)}${t(k)}</a>`).join('');
-hero();if(p=='ap')apps();else if(p=='su')sup();else if(p=='hp')help();else if(p=='ui')draw();
+hero();if(p=='ap')apps();else if(p=='su')sup();else if(p=='hp'){if(RDY)help()}else if(p=='ui')draw();
 if(go===true){scrollTo(0,0);$('#h1').focus({preventScroll:true})}}
 addEventListener('hashchange',()=>nav(true));
 const AC=['logo','mono','violet','green','yellow','purple','xmas'],SW={logo:'#2d68fa,#1549d6,#0220a9,#ecb43a',mono:'#707070,#454545,#1c1c1c,#fff',violet:'#3a55e8,#141b9c,#03024e,#6aa9ff',green:'#5d7c35,#41681f,#23420f,#a9d06c',yellow:'#ffd46b,#ffb224,#f28a12,#ffc247',purple:'#9148c6,#6a22a2,#320850,#cf9bf5',xmas:'#23755a,#115040,#05241b,#dcbc7c'};
@@ -886,11 +888,13 @@ if(m==11&&d>=25&&d<=26)k='xc_m';else if(m==11&&d>26||m==0&&d<=7)k='xc_n';else{c=
 $('#xct').textContent=H.dataset.accent=='xmas'?t(k,{n:nf(c,0)}):''}
 
 // ----- every button on the page -----
+// the link opens first, then the button turns into "next"; nothing happens if the user has already moved to another step
+const hit=()=>{const g=G,i=G.i;setTimeout(()=>{if(G==g&&G.i==i){G.hit=1;gd()}},300)};
 const DO={lang(){L=L=='fa'?'en':'fa';ls('lang',L);tr()},copy(){cp(SUB)},connect,dev(){dev()},dm(e){DM=e.dataset.v;dev()},share(){navigator.share({title:CFG.brand,url:SUB}).catch(()=>{})},
 range(e){R=e.dataset.v;$$('#seg button').forEach(b=>b.setAttribute('aria-pressed',b==e));usage()},
 os(e){AO=e.dataset.v;apps();$(`#ap [data-v=${AO}]`).focus()},app(e){ls('app:'+AO,e.dataset.v);apps();view();scrollTo({top:0,behavior:rm()?'auto':'smooth'})},
 s1(){setP(cur(AO),1);setTimeout(()=>{apps();view()},300)},s2(){setP(cur(AO),2);setTimeout(()=>{apps();view()},300)},s2c(){cp(SUB);setP(cur(AO),2);apps();view()},
-guide(e){const n=+e.dataset.v;guide(n?cur(AO):cur(DEV),n||1)},g1(){setP(G.a,1);setTimeout(()=>{G.hit=1;gd()},300)},g2(){setP(G.a,2);setTimeout(()=>{G.hit=1;gd()},300)},g2c(){cp(SUB);setP(G.a,2);G.hit=1;gd()},
+guide(e){const n=+e.dataset.v;guide(n?cur(AO):cur(DEV),n||1)},g1(){setP(G.a,1);hit()},g2(){setP(G.a,2);hit()},g2c(){cp(SUB);setP(G.a,2);G.hit=1;gd()},
 gnext(){setP(G.a,G.i);G.i++;G.hit=0;gd()},gback(){G.i--;G.hit=0;gd()},gok(){setP(G.a,3);$('#gd').close();toast(t('g3ok'))},close(e){e.closest('dialog').close()},help(){help()},
 mode(e){if(H.dataset.theme!=e.dataset.v)reveal(()=>{ls('th',e.dataset.v);look();$(`#mds [data-v=${e.dataset.v}]`).focus()},e)},theme(e){if(H.dataset.accent!=e.dataset.v)reveal(()=>{ls('ac',e.dataset.v);look();$(`#ths [data-v=${e.dataset.v}]`).focus({preventScroll:true})},e)}};
 document.addEventListener('click',e=>{const b=e.target.closest('[data-do]');if(b)DO[b.dataset.do](b);else if(e.target.id=='dd')e.target.close()});
@@ -942,7 +946,7 @@ const gone=!D&&es>=400&&es<500&&es!=408&&es!=429;
 // keep the last good answer so the page still shows something when the server cannot be reached
 const IK='inf:'+P;if(D){OFF=0;AT=Date.now();ls(IK,JSON.stringify({t:AT,d:D}))}else if(gone){try{localStorage.removeItem(IK)}catch(e){}}else try{const c=JSON.parse(ls(IK)||'null');if(c&&c.d&&typeof c.d=='object'){D=c.d;OFF=AT=+c.t||Date.now()}}catch(e){}
 EK='';if(!D)showErr(gone?'gone':es==429?'busy':'down');
-try{tr()}finally{bootEnd()}if(D){usage();fcLoad()}}
+RDY=1;try{tr()}finally{bootEnd()}if(D){usage();fcLoad()}}
 tr();lite();qrs();boot();
 setInterval(()=>{if(!document.hidden)sup()},1e4);document.addEventListener('visibilitychange',()=>{if(!document.hidden)sup()});
 </script>

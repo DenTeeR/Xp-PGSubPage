@@ -191,8 +191,9 @@ test('missing chart buckets become zeros, months of different length do not', ()
 });
 
 test('every app in the settings has a known device, a known picture and safe links', () => {
-    const apps = [...source.matchAll(/\['os' => '(\w+)',\s+'name' => '([^']+)',\s+'icon' => '(\w+)',\s+'on' => '(\w+)',\s+'price' => '([^']*)',\s+'get' => '([^']+)', 'add' => '([^']*)'\]/g)];
+    const apps = [...source.matchAll(/\['os' => '(\w+)',\s+'name' => '([^']+)',\s+'icon' => '(\w+)',\s+'on' => '(\w+)',\s+'price' => '([^']*)',\s+'get' => '([^']+)', 'add' => '([^']*)'(?:, 'file' => '[^']+')?\]/g)];
     assert.deepEqual([...new Set(apps.map(a => a[1]))].sort(), ['android', 'ios', 'linux', 'mac', 'windows']);
+    assert.equal(apps.length, (source.match(/\['os' => '/g) || []).length, 'every line is read');
     for (const [, os, name, icon, on, , get, add] of apps) {
         assert.ok(source.includes(`'a-${icon}' =>`), `${name}: icon`);
         assert.ok(['fab', 'slide', 'connect', 'start', 'sw', 'bar'].includes(on), `${os} ${name}: on`);
