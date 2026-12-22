@@ -12,8 +12,11 @@ function section(start, end) {
     return source.slice(from, to);
 }
 const parser = section('const exp=', '\nconst toast=');
-const reminder = section('const rmT=', '\nlet RM=');
-const usage = section('let UQ=0,UC;', "\ndocument.addEventListener('click'");
+const state = section('const rmT=', '\n// ----- devices and apps');
+const device = section('const devOf=', '\nconst DEV=');
+const clock = section('const clk=', '\nlet HQ=');
+const zeros = section('const fill=', '\nlet V=');
+const usage = section('let UQ=0,UC,UL=1;', '\n// ----- pages, language, theme');
 const forecast = section('async function fcLoad()', '\nfunction fcView()');
 
 function harness(now = new Date('2026-01-08T00:00:00Z'), range = '24H', rows = []) {
@@ -33,8 +36,8 @@ function harness(now = new Date('2026-01-08T00:00:00Z'), range = '24H', rows = [
             return {stats: {'-1': rows}};
         },
     });
-    vm.runInContext(parser + '\n' + reminder + '\n' + usage + '\n' + forecast +
-        '\nglobalThis.parseExpiry = exp;', context);
+    vm.runInContext(parser + '\n' + state + '\n' + device + '\n' + clock + '\n' + zeros + '\n' + usage + '\n' + forecast +
+        '\nglobalThis.parseExpiry = exp; Object.assign(globalThis, {svc, devOf, clk, fill});', context);
     return {context, requests};
 }
 
@@ -109,48 +112,91 @@ test('consumption forecast uses elapsed UTC time and ignores invalid buckets', a
     assert.equal(context.FC.r, 100);
 });
 
-describe('running-low reminder', () => {
+describe('service state on the dashboard', () => {
     const now = Date.parse('2026-01-08T00:00:00Z'), day = 86400000, GB = 1024 ** 3;
     const sub = extra => ({status: 'active', data_limit: 20 * GB, used_traffic: 2 * GB,
         expire: (now + 20 * day) / 1000, created_at: '2025-12-19T00:00:00', ...extra});
     const get = (d, planDays = 0) => {
         const {context} = harness(new Date(now));
         context.CFG.planDays = planDays;
-        return context.rmGet(d, now);
+        return context.svc(d, now);
     };
 
-    test('stays hidden while there is plenty of data and time', () => {
-        assert.equal(get(sub()), null);
-        assert.equal(get(sub({data_limit: 0, expire: 0})), null);
+    test('ok while there is plenty of data and time, or no limits', () => {
+        assert.equal(get(sub()).k, 'ok');
+        const free = get(sub({data_limit: 0, expire: 0}));
+        assert.equal(free.k, 'ok');
+        assert.equal(free.f, null);
+        assert.equal(free.tot, 0);
     });
 
-    test('data turns amber at 30% left and red at 10%', () => {
-        assert.equal(get(sub({used_traffic: 14 * GB})).v.t, 'warn');
-        assert.equal(get(sub({used_traffic: 18.5 * GB})).v.t, 'bad');
-        assert.equal(get(sub({used_traffic: 18.5 * GB})).d, null);
+    test('data warns at 30% left and turns red at 10%', () => {
+        assert.equal(get(sub({used_traffic: 13.9 * GB})).k, 'ok');
+        assert.equal(get(sub({used_traffic: 14 * GB})).k, 'warn');
+        assert.equal(get(sub({used_traffic: 18.5 * GB})).k, 'bad');
     });
 
-    test('time turns amber at 7 days left and red at 3, with the bar from the plan start', () => {
-        const warn = get(sub({expire: (now + 5 * day) / 1000}));
-        assert.equal(warn.d.t, 'warn');
-        assert.equal(warn.d.n, 5);
-        assert.equal(warn.d.f, 5 / 25);
-        assert.equal(get(sub({expire: (now + 2 * day) / 1000})).t, 'bad');
-        assert.equal(get(sub({expire: (now + 5 * day) / 1000}), 30).d.f, 5 / 30);
-        assert.equal(get(sub({expire: (now + 5 * day) / 1000, period_started_at: now - 5 * day})).d.f, .5);
+    test('time warns at 7 days left and turns red at 3', () => {
+        assert.equal(get(sub({expire: (now + 7.1 * day) / 1000})).k, 'ok');
+        assert.equal(get(sub({expire: (now + 7 * day) / 1000})).k, 'warn');
+        assert.equal(get(sub({expire: (now + 3 * day) / 1000})).k, 'bad');
     });
 
-    test('no reminder once the service has ended (the end-of-service window covers it)', () => {
-        assert.equal(get(sub({used_traffic: 20 * GB})), null);
-        assert.equal(get(sub({expire: (now - day) / 1000})), null);
-        assert.equal(get(sub({status: 'disabled', used_traffic: 19 * GB})), null);
+    test('ended by time or by data, disabled and waiting for the first connection', () => {
+        for (const [extra, k, why] of [
+            [{expire: (now - day) / 1000}, 'end', 'exp'], [{status: 'expired'}, 'end', 'exp'],
+            [{used_traffic: 20 * GB}, 'end', 'vol'], [{status: 'limited'}, 'end', 'vol'],
+            [{status: 'disabled', used_traffic: 19 * GB}, 'off', ''], [{status: 'on_hold', expire: 0}, 'hold', ''],
+        ]) {
+            const s = get(sub(extra));
+            assert.deepEqual([s.k, s.why], [k, why], JSON.stringify(extra));
+        }
     });
 
-    test('a dismissed reminder comes back when it gets worse or the plan changes', () => {
-        const key = get(sub({used_traffic: 15 * GB})).k;
-        assert.equal(get(sub({used_traffic: 16 * GB})).k, key, 'more use, same level');
-        assert.notEqual(get(sub({used_traffic: 19 * GB})).k, key, 'amber to red');
-        assert.notEqual(get(sub({used_traffic: 15 * GB, expire: (now + 5 * day) / 1000})).k, key, 'time also low');
-        assert.notEqual(get(sub({used_traffic: 15 * GB, expire: (now + 50 * day) / 1000})).k, key, 'renewed');
+    test('plan length: period start, then the setting, then a believable created_at', () => {
+        const left = {expire: (now + 5 * day) / 1000};
+        assert.equal(get(sub({...left, period_started_at: now - 5 * day}), 30).tot, 10);
+        assert.equal(get(sub(left), 30).tot, 30);
+        assert.equal(get(sub(left)).tot, 25);
+        assert.equal(get(sub({...left, created_at: '2024-01-01T00:00:00'})).tot, 0, 'old account, renewed many times');
     });
+});
+
+test('the device is recognised, including an iPad that says it is a Mac', () => {
+    const {devOf} = harness().context;
+    for (const [ua, platform, touch, os] of [
+        ['Mozilla/5.0 (Linux; Android 14; Pixel 8)', 'Linux armv8l', 5, 'android'],
+        ['Mozilla/5.0 (iPhone; CPU iPhone OS 18_0 like Mac OS X)', 'iPhone', 5, 'ios'],
+        ['Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7)', 'MacIntel', 5, 'ios'],
+        ['Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7)', 'MacIntel', 0, 'mac'],
+        ['Mozilla/5.0 (Windows NT 10.0; Win64; x64)', 'Win32', 0, 'windows'],
+        ['Mozilla/5.0 (X11; Linux x86_64)', 'Linux x86_64', 0, 'linux'],
+    ]) assert.equal(devOf(ua, platform, touch), os, ua);
+});
+
+test('device clock: up to 90 seconds is fine, more is ahead or behind, no server time is unknown', () => {
+    const {clk} = harness().context, server = Date.parse('2026-01-08T00:00:00Z');
+    assert.equal(clk(server, server + 90000), 0);
+    assert.equal(clk(server, server + 300000), 300);
+    assert.equal(clk(server, server - 300000), -300);
+    assert.equal(clk(NaN, server), null);
+});
+
+test('missing chart buckets become zeros, months of different length do not', () => {
+    const {fill} = harness().context, at = (d, v) => ({d: new Date(d), v});
+    const hours = fill([at('2026-01-07T00:00:00Z', 5), at('2026-01-07T03:00:00Z', 7)], 'hour');
+    assert.deepEqual([...hours].map(x => x.v), [5, 0, 0, 7]);
+    const months = ['01', '02', '03', '04', '05'].map(m => at(`2026-${m}-01T00:00:00Z`, 1));
+    assert.equal(fill(months, 'month').length, 5);
+});
+
+test('every app in the settings has a known device, a known picture and safe links', () => {
+    const apps = [...source.matchAll(/\['os' => '(\w+)',\s+'name' => '([^']+)',\s+'icon' => '(\w+)',\s+'on' => '(\w+)',\s+'price' => '([^']*)',\s+'get' => '([^']+)', 'add' => '([^']*)'\]/g)];
+    assert.deepEqual([...new Set(apps.map(a => a[1]))].sort(), ['android', 'ios', 'linux', 'mac', 'windows']);
+    for (const [, os, name, icon, on, , get, add] of apps) {
+        assert.ok(source.includes(`'a-${icon}' =>`), `${name}: icon`);
+        assert.ok(['fab', 'slide', 'connect', 'start', 'sw', 'bar'].includes(on), `${os} ${name}: on`);
+        assert.match(get, /^https:\/\//);
+        assert.ok(add === '' || /\{(url|enc)\}/.test(add), `${name}: add`);
+    }
 });
