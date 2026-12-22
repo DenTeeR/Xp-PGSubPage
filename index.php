@@ -16,8 +16,6 @@
         'support_tz'        => 'Asia/Tehran', // time zone of those hours
         'default_theme'     => 'yalda',       // first visit: mono | violet | green | yellow | purple | xmas | yalda
         'default_mode'      => 'dark',        // first visit: dark | light
-        'font_dir'          => 'fonts',       // folder (next to this file, or an absolute path) holding YekanBakh-*.woff2; empty folder = Vazirmatn
-        'font_weight'       => 'bold',        // Yekan Bakh cuts: bold = the heaviest (body in Bold, titles in Black/ExtraBlack) | normal
         'plan_duration_days' => 0,           // plan length in days, for the reminder's time bar; 0 = read the start from the panel
         'allowed_paths'     => ['/sub/'],     // only paths starting with one of these are served; [] = every path
         'rate_limit'        => 120,           // max requests per minute from one IP; 0 = no limit
@@ -151,64 +149,6 @@
     // ------------------------------------------------------------------
     $iconUrl  = ($pagePath === '' ? '/' : $pagePath) . '?xpn=icon&v=' . substr(sha1($etag), 0, 8) . '&s='; // versioned, so a new logo is never stuck in a cache
     $appFile = $_GET['xpn'] ?? null;
-
-    // ------------------------------------------------------------------
-    // Persian font: Yekan Bakh is commercial, so it is not bundled. Put your licensed
-    // YekanBakh-<Cut>.woff2 files in font_dir and the page serves and uses them;
-    // without them it falls back to Vazirmatn from Google Fonts.
-    // ------------------------------------------------------------------
-    $fontCuts = ['Thin' => 100, 'Light' => 300, 'Regular' => 400, 'SemiBold' => 600,
-                 'Bold' => 700, 'ExtraBold' => 800, 'Black' => 900, 'ExtraBlack' => 950];
-    $fontDir  = (string) $CONFIG['font_dir'];
-    if ($fontDir !== '' && $fontDir[0] !== '/' && !preg_match('~^[A-Za-z]:[\\/]~', $fontDir)) {
-        $fontDir = __DIR__ . '/' . $fontDir;
-    }
-    $fontFiles = [];
-    foreach ($fontCuts as $cut => $w) {
-        foreach (['woff2', 'woff'] as $ext) {
-            $f = $fontDir . '/YekanBakh-' . $cut . '.' . $ext;
-            if ($fontDir !== '' && is_file($f)) {
-                $fontFiles[$cut] = [$f, $ext];
-                break;
-            }
-        }
-    }
-    if ($appFile === 'font') {
-        [$f, $ext] = $fontFiles[$_GET['f'] ?? ''] ?? [null, null];
-        if ($f === null) {
-            deny(404, 'Not Found');
-        }
-        header('Content-Type: font/' . $ext);
-        header('Cache-Control: public, max-age=31536000, immutable'); // the URL carries the file's version
-        header('Access-Control-Allow-Origin: *');
-        readfile($f);
-        exit();
-    }
-    // CSS weight bands -> the cut drawn for them. "bold" moves every band to a heavier cut.
-    $fontBands = $CONFIG['font_weight'] === 'normal'
-        ? [[1, 349, 'Light'], [350, 499, 'Regular'], [500, 649, 'SemiBold'], [650, 749, 'Bold'], [750, 849, 'ExtraBold'], [850, 1000, 'Black']]
-        : [[1, 499, 'Bold'], [500, 649, 'ExtraBold'], [650, 749, 'Black'], [750, 1000, 'ExtraBlack']];
-    $fontCss = '';
-    $fontPreload = null;
-    if ($fontFiles) {
-        $fontUrl = ($pagePath === '' ? '/' : $pagePath) . '?xpn=font&f=';
-        foreach ($fontBands as [$lo, $hi, $want]) {
-            // nearest cut that exists, preferring heavier on a tie
-            $best = null;
-            foreach ($fontFiles as $cut => $_) {
-                $d = abs($fontCuts[$cut] - $fontCuts[$want]) - ($fontCuts[$cut] > $fontCuts[$want] ? .5 : 0);
-                if ($best === null || $d < $best[1]) {
-                    $best = [$cut, $d];
-                }
-            }
-            [$f, $ext] = $fontFiles[$best[0]];
-            $src = $fontUrl . $best[0] . '&v=' . substr(sha1($best[0] . filemtime($f) . filesize($f)), 0, 8);
-            $fontPreload ??= [$src, $ext];
-            // inside <style> nothing is HTML-decoded: percent-encode anything that could end the url() or the tag
-            $src = preg_replace_callback('~[^A-Za-z0-9/_.\~=&?%-]~', fn($m) => rawurlencode($m[0]), $src);
-            $fontCss .= "@font-face{font-family:'Yekan Bakh';font-style:normal;font-weight:$lo $hi;font-display:swap;src:url('$src') format('$ext')}";
-        }
-    }
     if ($appFile === 'manifest') {
         $bgs = ['dark'  => ['mono' => '#000000', 'violet' => '#03024E', 'green' => '#2d531a', 'yellow' => '#120a02', 'purple' => '#320850', 'xmas' => '#04100c', 'yalda' => '#13050f'],
                 'light' => ['mono' => '#ffffff', 'violet' => '#eef2ff', 'green' => '#f1f6ec', 'yellow' => '#fff8eb', 'purple' => '#f6effc', 'xmas' => '#f6f3ec', 'yalda' => '#fdf6ee']];
@@ -315,8 +255,7 @@ JS);
 <script>try{var d=document.documentElement,l=localStorage;d.dataset.theme=l.getItem("th")||CFG.mode;d.dataset.accent=l.getItem("ac")||CFG.theme}catch(e){}document.documentElement.classList.add("ld");try{var n=navigator,h=document.documentElement;if((n.deviceMemory||8)<=4||(n.hardwareConcurrency||8)<=4||(n.connection&&n.connection.saveData)){h.dataset.weak="1";h.classList.add("gl-lite")}if(localStorage.getItem("lite")==="1")h.classList.add("calm","gl-lite")}catch(e){}</script>
 <script>function mi(l){l.media="all";var c=document.documentElement.classList,f=document.fonts;f&&f.load?f.load("24px Material Icons").then(function(){c.add("mi")},function(){}):c.add("mi")}</script>
 <link rel="stylesheet" href="https://fonts.googleapis.com/icon?family=Material+Icons" media="print" onload="mi(this)">
-<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=<?= $fontCss ? '' : 'Vazirmatn:wght@300..800&' ?>Inter:wght@400..800&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
-<?php if ($fontCss): ?><link rel="preload" as="font" type="font/<?= $fontPreload[1] ?>" href="<?= htmlspecialchars($fontPreload[0], ENT_QUOTES, 'UTF-8') ?>" crossorigin><style><?= $fontCss ?>html[lang=fa] body{font-family:'Yekan Bakh','Inter',Tahoma,system-ui,sans-serif}html[lang=en] body{font-family:'Inter','Yekan Bakh',Tahoma,system-ui,sans-serif}</style><?php endif ?>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@300..800&family=Inter:wght@400..800&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
 <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js" async onload="window.__qr&&__qr()"></script>
 <title><?= $brandHtml ?></title>
 <style>
