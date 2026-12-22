@@ -41,6 +41,10 @@
             ['os' => 'linux',   'name' => 'FlClash',      'icon' => 'flclash',      'on' => 'start',   'price' => '',      'get' => 'https://github.com/chen08209/FlClash/releases/latest', 'add' => 'clash://install-config?url={enc}'],
             ['os' => 'linux',   'name' => 'v2rayN',       'icon' => 'v2rayn',       'on' => 'bar',     'price' => '',      'get' => 'https://github.com/2dust/v2rayN/releases/latest', 'add' => ''],
         ],
+
+        // Optional videos on the tutorials page: topic => https address of an mp4 (or a path on this site, such as /videos/first.mp4)
+        // topics: first (first connection) | swap | upd | tv | save | bg
+        'videos' => [],
     ];
 
     // Requests without a User-Agent are sent back to the home page
@@ -281,6 +285,7 @@ JS);
             'planDays' => (int) $CONFIG['plan_duration_days'],
             'icon'  => $iconUrl,
             'apps'  => array_values((array) $CONFIG['apps']),
+            'videos' => (object) $CONFIG['videos'],
             'sup'   => [
                 'id'   => (string) $CONFIG['support_id'],
                 'from' => (int) $CONFIG['support_from'],
@@ -442,6 +447,18 @@ header{display:flex;align-items:center;padding:max(18px,env(safe-area-inset-top)
 .fx ol{counter-reset:n;display:grid;gap:12px;margin-top:12px}.fx li{counter-increment:n;display:flex;gap:12px;line-height:1.65}.fx li::before{content:counter(n,persian);font-weight:900;width:30px;height:30px;border-radius:50%;background:var(--t);display:grid;place-items:center;flex:none}html[lang=en] .fx li::before{content:counter(n)}
 .fx .bt{background:#210600;color:#fff;min-height:52px;font-size:17px;margin-top:14px}.fx.good .bt{background:var(--ac);color:var(--on)}
 
+/* ===== tutorials and the "connected" screen ===== */
+.sch{display:flex;align-items:center;gap:11px;height:54px;border-radius:20px;padding:0 17px;background:#fff;color:#141414;border:1.5px solid var(--cb)}.sch:focus-within{outline:3px solid var(--at);outline-offset:2px}
+.sch input{flex:1;min-width:0;height:100%;border:0;background:none;font:inherit;font-size:16px;color:inherit;outline:0;-webkit-appearance:none;appearance:none}.sch input::placeholder{color:#5f646e;opacity:1}.sch input::-webkit-search-cancel-button{display:none}
+.vd{position:relative;isolation:isolate;height:172px;width:100%;border-radius:24px;overflow:hidden;padding:18px;display:flex;flex-direction:column;justify-content:flex-end;text-align:start;color:var(--hd);background:linear-gradient(to bottom right,var(--g1),var(--g2) 48%,var(--g3))}
+.vd img{position:absolute;z-index:-1;inset-inline-end:6px;bottom:-22px;width:min(150px,34vw);height:auto}.vd b{font-weight:900;font-size:23px;line-height:1.4}.vd small{font-size:15px;font-weight:700}
+.vd .p{position:absolute;inset-inline-start:18px;top:16px;width:48px;height:48px;border-radius:50%;background:#fff;color:#141414;display:grid;place-items:center}.vd .p .ic{fill:currentColor}
+.wt{display:flex;align-items:center;gap:11px;font-weight:800;font-size:15.5px;min-height:44px;margin-top:6px}.wt i{width:20px;height:20px;border-radius:50%;border:3.5px solid color-mix(in srgb,var(--hd) 30%,transparent);border-top-color:var(--hd);flex:none}
+.ph .ib{width:38px;height:38px;border-radius:12px;background:#fff;color:#141414;display:grid;place-items:center;flex:none}
+.vv{width:100%;max-height:56vh;margin-top:16px;border-radius:24px;background:#000}
+.dn{align-items:center;text-align:center}.dn .big{width:min(236px,58vw);height:auto;margin:auto 0 10px}.dn h1{font-size:42px}.dn .d{min-height:0;margin-bottom:22px}
+.dn .k{width:100%;display:block;padding:8px 22px;text-align:start;border-radius:28px}.dn .kv{font-size:16.5px}.dn .pb{width:100%;grid-template-columns:minmax(0,1fr);margin-top:auto;padding-top:22px}
+
 /* ===== support + settings ===== */
 .sc h2{font-size:24px}.sc p{margin:4px 0 16px}.sc .go,.in .go{justify-content:center;min-height:62px;font-weight:900;font-size:18px}
 .kv{display:flex;justify-content:space-between;gap:12px;padding:12px 0}.kv+.kv{border-top:1.5px solid var(--cb)}.kv span{color:var(--mu)}.kv b{font-weight:900}
@@ -481,7 +498,7 @@ dialog::backdrop{background:#000000a6}
 .dev.win{width:min(430px,100%);height:min(290px,40vh);min-height:250px;border-radius:20px}
 .ab{display:flex;align-items:center;gap:10px;padding:14px 18px 6px;font-weight:800;direction:ltr}.dev.win .ab{background:#262626;padding:9px 14px}.dev.win .ab::before{content:"";width:46px;height:11px;background:radial-gradient(circle at 5.5px 50%,#ff7a66 5px,transparent 5.5px),radial-gradient(circle at 23px 50%,#ecb43a 5px,transparent 5.5px),radial-gradient(circle at 40.5px 50%,#5bd68b 5px,transparent 5.5px)}
 .rw{margin:7px 12px 0;min-height:50px;border-radius:14px;background:#262626;display:flex;align-items:center;gap:10px;padding:0 13px;font-weight:700}.rw i{width:22px;height:22px;border-radius:50%;border:2.5px solid #666;flex:none}.rw.s{background:#3a3220}.rw.s i{border:7px solid var(--ac)}
-.dev.win .rw{min-height:40px;margin-top:6px}
+.dev.win .rw{min-height:40px;margin-top:6px}.rw.hit{background:var(--ac);color:#141414;justify-content:flex-start;font-weight:900;margin:14px 20px 8px}.rw.hit i{border-color:#141414}.rw.p{background:none;min-height:20px}.wide.sm{margin:26px 26px auto}.wide .ic{width:20px;height:20px}.url{flex:1;background:#141414;border-radius:99px;padding:3px 14px;font-size:12.5px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .hit{background:var(--ac);color:#141414;box-shadow:0 0 0 7px #ecb43a59,0 0 0 15px #ecb43a2e;font-weight:900;display:flex;align-items:center;justify-content:center;gap:8px}
 .fab{position:absolute;right:26px;bottom:28px;width:60px;height:60px;border-radius:50%}.fab .ic{width:28px;height:28px;fill:currentColor}
 .lb{position:absolute;right:116px;bottom:41px;background:#fff;color:#141414;border-radius:12px;padding:3px 13px;font-weight:900}
@@ -499,8 +516,8 @@ dialog::backdrop{background:#000000a6}
 #ldg{position:fixed;inset:0;z-index:100;display:grid;place-items:center;background:linear-gradient(to bottom right,var(--g1),var(--g2) 48%,var(--g3))}#ldg img{width:132px;height:auto}#ldg.out{opacity:0;visibility:hidden;pointer-events:none}
 html.ld{overflow:hidden}
 
-@media(max-width:385px){.seg button{padding:0 7px;font-size:13px}.seg button span{padding:5px 8px;margin:0 -8px}.hr b{font-size:68px}.hr b.md{font-size:48px}.hr b.z{font-size:35px}.hr .r strong{font-size:21px}.go b{font-size:18px}.go{padding:10px 16px}.dv button{font-size:12.5px}}
-@media(max-width:350px){.hi>div{max-width:calc(100% - 126px)}.nin{width:118px;bottom:calc(-20px - var(--dn,0)*42px)}.hi h1{font-size:25px}.hi h1.sm{font-size:19px}.st{font-size:14.5px}.hr b{font-size:58px}.hr b.md{font-size:40px}.hr b i{font-size:20px;margin-inline-start:6px}.c{padding:15px}.tw .c{padding:13px}.bt{font-size:14px;gap:6px;padding:0 8px}.dv{grid-template-columns:repeat(3,minmax(0,1fr))}.dv button{height:66px}.pw h1{font-size:26px}.pb>*{font-size:16px;padding:0 12px}.sp>*{font-size:16px;padding:8px 12px}}
+@media(max-width:385px){.vd b{font-size:20px}.seg button{padding:0 7px;font-size:13px}.seg button span{padding:5px 8px;margin:0 -8px}.hr b{font-size:68px}.hr b.md{font-size:48px}.hr b.z{font-size:35px}.hr .r strong{font-size:21px}.go b{font-size:18px}.go{padding:10px 16px}.dv button{font-size:12.5px}}
+@media(max-width:350px){.hi>div{max-width:calc(100% - 126px)}.nin{width:118px;bottom:calc(-20px - var(--dn,0)*42px)}.hi h1{font-size:25px}.hi h1.sm{font-size:19px}.st{font-size:14.5px}.hr b{font-size:58px}.hr b.md{font-size:40px}.hr b i{font-size:20px;margin-inline-start:6px}.c{padding:15px}.tw .c{padding:13px}.bt{font-size:14px;gap:6px;padding:0 8px}.dv{grid-template-columns:repeat(3,minmax(0,1fr))}.dv button{height:66px}.pw h1{font-size:26px}.dn h1{font-size:33px}.vd img{width:88px;bottom:-12px}.vd b{font-size:19px}.vd small{font-size:13.5px}.pb>*{font-size:16px;padding:0 12px}.sp>*{font-size:16px;padding:8px 12px}}
 @media(max-height:640px){.dev{height:270px}}
 @media(min-width:641px){.ths{grid-template-columns:repeat(4,minmax(0,1fr))}#dd{margin:auto;border-radius:34px}}
 @media(min-width:1000px){
@@ -512,6 +529,7 @@ header{padding:32px 4px 0;gap:18px}.n{font-size:32px}.pill{height:56px;padding:0
 .nin{width:232px;inset-inline-end:52px;bottom:calc(-62px - var(--dn,0)*80px)}
 .k{border-radius:48px;padding:26px;gap:18px}.c{border-radius:32px;padding:26px 30px}.ft{font-size:16px;padding:16px 26px 0}
 .k.g2{grid-template-columns:minmax(0,1fr) 380px}.k.g2>*{grid-column:1}.k.g2>.wd{grid-column:1/-1}.k.g2>:is(.sd,.sr,.R){grid-column:2}
+#le>.R,#le>.L{grid-row:2}.sch{height:66px;font-size:18px;padding:0 24px}.sch input{font-size:18px}.vd{height:250px;border-radius:32px;padding:26px}.vd img{width:150px;bottom:-20px}.vd b{font-size:25px}.vd small{font-size:16px}
 #ui .sd,#ui .hc{grid-row:var(--r1,1)}#ui .sr,#ui .cc{grid-row:var(--r2,2)}#ui.of{--r1:2;--r2:3}
 .hc{display:flex;flex-direction:column;justify-content:space-between}
 .hr b{font-size:124px}.hr b.md{font-size:86px}.hr b.z{font-size:70px;line-height:1.7}.hr b i{font-size:34px}.hr small{font-size:18px}.hr .r strong{font-size:38px}
@@ -542,7 +560,7 @@ html.ent .nin{animation:peek .8s cubic-bezier(.3,1.3,.5,1) both}
 html.ent .k:not([hidden])>*{animation:rise .5s cubic-bezier(.2,.8,.2,1) both}html.ent .k>:nth-child(2){animation-delay:.06s}html.ent .k>:nth-child(n+3){animation-delay:.12s}
 html.ent :is(.sg,.dy) .f{animation:grow .45s calc(.25s + var(--i)*16ms) cubic-bezier(.2,.8,.2,1) both;transform-origin:bottom}
 .pl svg.an{animation:wipe .9s cubic-bezier(.3,.7,.3,1) both}
-.hit{animation:ring 1.8s ease-in-out infinite}
+.hit{animation:ring 1.8s ease-in-out infinite}.wt i{animation:spin .9s linear infinite}.dn .big{animation:peek .8s cubic-bezier(.3,1.3,.5,1) both}
 .ck .wait .m{animation:spin .8s linear infinite}
 #ldg img{animation:ldP 1.5s ease-in-out infinite}#ldg{transition:opacity .4s,visibility .4s}
 dialog[open]>*{animation:up .35s cubic-bezier(.2,.9,.3,1)}
@@ -585,6 +603,9 @@ html[lang=en] .hr b.z{font-size:clamp(25px,8.2vw,34px)}@media(min-width:1000px){
 <symbol id="i-moon" viewBox="0 0 24 24"><path d="M19.500 14.500A8 8 0 0 1 9.500 4.500a8 8 0 1 0 10 10z"/></symbol>
 <symbol id="i-sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 3v2M12 19v2M3 12h2M19 12h2M5.600 5.600 7 7M17 17l1.400 1.400M18.400 5.600 17 7M7 17l-1.400 1.400"/></symbol>
 <symbol id="i-phone" viewBox="0 0 24 24"><rect x="6.500" y="3" width="11" height="18" rx="2.500"/><path d="M11 18h2"/></symbol>
+<symbol id="i-swap" viewBox="0 0 24 24"><path d="M4 8.500h15M15.500 5 19 8.500 15.500 12M20 15.500H5M8.500 12 5 15.500 8.500 19"/></symbol>
+<symbol id="i-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="6.500"/><path d="M16 16l4.500 4.500"/></symbol>
+<symbol id="i-bat" viewBox="0 0 24 24"><rect x="3" y="7.500" width="16" height="9" rx="2.500"/><path d="M21.500 11v2M6.500 10.500v3M9.500 10.500v3"/></symbol>
 <symbol id="i-off" viewBox="0 0 24 24"><path d="M4 4l16 16M8.500 8A5.500 5.500 0 0 0 7 19h10M19.800 17.200A4 4 0 0 0 17.500 11 6 6 0 0 0 12 6.500"/></symbol>
 </defs></svg>
 <div class="bg" id="bg" aria-hidden="true"></div>
@@ -610,6 +631,9 @@ html[lang=en] .hr b.z{font-size:clamp(25px,8.2vw,34px)}@media(min-width:1000px){
 </section>
 <section class="k g2" id="ap" hidden></section>
 <section class="k" id="hp" hidden><div class="c ls ck" id="ck" role="status"></div><div id="fix" aria-live="polite"></div><div class="c ls" id="hpl"></div></section>
+<section class="k g2" id="le" hidden><label class="sch wd"><svg class="ic" aria-hidden="true"><use href="#i-search"/></svg><input type="search" id="lq" autocomplete="off" enterkeyhint="search"></label>
+<div class="R"><button type="button" class="vd" data-do="first"><span class="p"><svg class="ic" aria-hidden="true"><use href="#i-play"/></svg></span><img src="<?= $iconHtml ?>ninja" alt="" width="520" height="507" loading="lazy"><b data-t="le_1"></b><small id="le1s"></small></button></div>
+<div class="L"><div class="c ls" id="lel" aria-live="polite"></div></div></section>
 <section class="k g2" id="su" hidden>
 <div class="c sc"><h2><i class="lp" id="lp2"></i><span id="spl"></span></h2><p class="mu" id="spm"></p><a class="go" data-tg target="_blank" rel="noopener noreferrer"><svg class="ic" aria-hidden="true"><use href="#i-send"/></svg><span data-t="sp_go"></span></a></div>
 <div class="R"><div class="c"><div class="kv"><span data-t="sp_h"></span><b id="sph"></b></div><div class="kv"><span data-t="sp_n"></span><b id="spn"></b></div><div class="kv"><span data-t="sp_i"></span><b id="spi" dir="ltr"></b></div></div>
@@ -627,12 +651,13 @@ html[lang=en] .hr b.z{font-size:clamp(25px,8.2vw,34px)}@media(min-width:1000px){
 <dialog id="dd" aria-labelledby="dh"></dialog>
 <div id="toast" role="status"></div>
 <script>
+let SKEW=0; // server clock minus device clock
 const BT0=Date.now(),H=document.documentElement;
 const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
 // loading screen: goes away once the data (or an error) is on the page, 8 seconds at most
 let BD=0;const bootEnd=()=>{if(BD)return;BD=1;setTimeout(()=>{const b=$('#ldg');H.classList.remove('ld');H.classList.add('ent');setTimeout(()=>H.classList.remove('ent'),1800);if(b){b.classList.add('out');setTimeout(()=>b.remove(),500)}},Math.max(0,250-(Date.now()-BT0)))};setTimeout(bootEnd,8e3);
 const ls=(k,v)=>{try{if(v===undefined)return localStorage.getItem(k);localStorage.setItem(k,v)}catch(e){}};
-const jget=(u,ms,c)=>{c=c||new AbortController();const tm=setTimeout(()=>c.abort(),ms);return fetch(u,{signal:c.signal,cache:'no-store'}).then(r=>{if(!r.ok)throw r.status;return r.json()}).finally(()=>clearTimeout(tm))};
+const jget=(u,ms,c)=>{c=c||new AbortController();const tm=setTimeout(()=>c.abort(),ms);return fetch(u,{signal:c.signal,cache:'no-store'}).then(r=>{const d=Date.parse(r.headers.get('date')||'');if(d)SKEW=d-Date.now();if(!r.ok)throw r.status;return r.json()}).finally(()=>clearTimeout(tm))};
 const T={
 fa:{n1:'داشبورد',na:'برنامه‌ها',n3:'پشتیبانی',n2:'تنظیمات',to_lang:'English',hello:'سلام {u}',
  st_ok:'سرویس فعال است',st_warn:'سرویس رو به پایان است',st_bad:'سرویس نزدیک پایان است',st_end:'سرویس تمام شده است',st_hold:'آمادهٔ اولین اتصال',st_off:'سرویس غیرفعال است',
@@ -647,11 +672,18 @@ fa:{n1:'داشبورد',na:'برنامه‌ها',n3:'پشتیبانی',n2:'تن�
  l_new:'اولین بار است وصل می‌شوید؟',l_new2:'راهنمای تصویری، قدم‌به‌قدم',l_dev:'نصب روی دستگاه دیگر',l_dev2:'گوشی دوم، لپ‌تاپ یا تلویزیون',l_fix:'وصل نمی‌شود؟',l_fix2:'مشکل را خودش پیدا می‌کند',l_msg:'هنوز وصل نیست؟',l_msg2:'نتیجهٔ بررسی را برای پشتیبانی بفرستید',
  os:{android:'اندروید',ios:'آیفون',windows:'ویندوز',mac:'مک',linux:'لینوکس'},you:'دستگاه شما: {o}',rec:'پیشنهاد ما',pick:'انتخاب شما',free:'رایگان',a_one:'افزودن با یک لمس',a_cp:'افزودن با کپی لینک',others:'گزینه‌های دیگر',other_os:'این برنامه برای {o} است. این صفحه را روی همان دستگاه باز کنید.',
  s1:'نصب برنامه',s2:'افزودن سرویس',s2c:'کپی لینک سرویس',s3:'روشن کردن اتصال',s_ok:'انجام شد',s_dl:'دانلود',s_one:'با یک لمس',s_pic:'با تصویر',s_v:'بعد در برنامه Ctrl+V',pics:'راهنمای تصویری',
- step:'قدم {i} از ۳',close:'بستن',back:'قبلی',
+ step:'قدم {i} از {n}',close:'بستن',back:'قبلی',
  g1:'{a} را نصب کنید',g1d:'دکمهٔ پایین، صفحهٔ دانلود را باز می‌کند. بعد از نصب به همین صفحه برگردید.',g1p:'در صفحهٔ دانلود، فایل مناسب {o} را بگیرید و نصب کنید. بعد به همین صفحه برگردید.',g1f:'در صفحهٔ دانلود، فایلی را بگیرید که آخر اسمش {f} است. بعد آن را نصب کنید و به همین صفحه برگردید.',g1b:'دانلود برنامه',g1n:'نصب شد، قدم بعد',g1s:'قبلاً نصب کرده‌ام',
  g2:'سرویس را اضافه کنید',g2d:'دکمهٔ پایین را بزنید تا سرویس شما وارد {a} شود. اگر اجازه خواست، قبول کنید.',g2c:'لینک را کپی کنید',g2cd:'لینک سرویس را کپی کنید و در {a} جای‌گذاری (Paste) کنید.',g2v:'لینک را کپی کنید، پنجرهٔ {a} را باز کنید و Ctrl+V بزنید.',g2b:'افزودن به {a}',g2cb:'کپی لینک',g2n:'اضافه شد، قدم بعد',g2s:'باز نشد؟ لینک را کپی کنید',
  on:{fab:['دکمهٔ گرد را بزنید','یک سرور انتخاب کنید، بعد دکمهٔ گرد پایین برنامه را بزنید.'],slide:['دکمه را بکشید','از پایین وارد Configs شوید، یک سرور انتخاب کنید و دکمهٔ اتصال را بکشید.'],connect:['دکمهٔ اتصال را بزنید','از پایین وارد Configs شوید، یک سرور انتخاب کنید و دکمهٔ اتصال را بزنید.'],start:['دکمهٔ شروع را بزنید','در صفحهٔ Dashboard برنامه، دکمهٔ شروع را بزنید.'],sw:['کلید اتصال را روشن کنید','در صفحهٔ اصلی برنامه، یک سرور انتخاب کنید و کلید اتصال را روشن کنید.'],bar:['پروکسی را روشن کنید','اشتراک را به‌روزرسانی کنید، یک سرور انتخاب کنید و پایین برنامه Set system proxy را بزنید.']},
- g3b:'وصل شدم',g3ok:'عالی! از سرویس لذت ببرید.',stuck:'گیر کردم',here:'اینجا',server:'سرور {n}',install:'نصب',sv:'سرویس شما',
+ g3b:'وصل شدم',w_1:'منتظر اتصال شما هستیم…',w_2:'هنوز اتصالی ندیدیم. اگر وصل نمی‌شود، «گیر کردم» را بزنید.',w_3:'یک دستگاه همین حالا به این سرویس وصل است. اگر همین دستگاه است، «وصل شدم» را بزنید.',
+ dn:'وصل شدید!',dn_1:'اتصال شما را همین الان دیدیم.',dn_2:'از سرویس لذت ببرید.',dn_l:'آخرین اتصال',dn_n:'همین الان',dn_a:'برنامه',dn_h:'رفتن به داشبورد',
+ le:'آموزش‌ها',le_d:'کوتاه و تصویری',le_all:'همهٔ آموزش‌ها',le_all2:'سرعت، به‌روزرسانی، تلویزیون و مصرف کمتر',le_q:'مثلاً: سرعت کم شده',le_1:'اولین اتصال',le_1s:'راهنمای تصویری، ۳ قدم',le_v:'ویدیوی کوتاه',le_vb:'راهنمای قدم‌به‌قدم',le_n:'{n} قدم',le_0:'چیزی پیدا نشد',le_02:'همین را از پشتیبانی بپرسید',next:'قدم بعد',fin:'تمام',update:'به‌روزرسانی',bank:'بانک',bat:'باتری',nolim:'بدون محدودیت',limd:'محدود',
+ tp:{swap:{b:'عوض کردن سرور',s:'وقتی سرعت کم می‌شود',w:'سرعت کند کم ضعیف قطع سرور لوکیشن کشور پینگ یوتیوب',st:[['برنامه را باز کنید','در {a}، فهرست سرورها را می‌بینید.'],['یک سرور دیگر را بزنید','اگر آن هم کند بود، سرور بعدی را امتحان کنید.'],['دوباره وصل شوید','اتصال را یک بار خاموش و روشن کنید تا سرور جدید فعال شود.']]},
+ upd:{b:'به‌روزرسانی سرویس',s:'وقتی سرورها تغییر کرده‌اند',w:'بروزرسانی آپدیت اشتراک سرور جدید تمدید کار نمیکند وصل نمیشود',st:[['سرویس را به‌روزرسانی کنید','در {a}، گزینهٔ {f} را پیدا کنید و بزنید.'],['یک سرور انتخاب کنید','از فهرست تازه یک سرور انتخاب کنید و دوباره وصل شوید.']]},
+ tv:{b:'وصل کردن تلویزیون',s:'تلویزیون و باکس اندروید',w:'تلویزیون تلوزیون tv تیوی اندروید باکس شیائومی',st:[['لینک را به تلویزیون برسانید','لینک را برای خودتان بفرستید، مثلاً در پیام‌رسان یا ایمیلی که روی تلویزیون هم دارید.'],['لینک را در تلویزیون باز کنید','همین صفحه در مرورگر تلویزیون باز می‌شود. وارد «برنامه‌ها» شوید.'],['برنامه را نصب کنید','دکمهٔ «نصب برنامه» را بزنید. {a} نسخهٔ تلویزیون هم دارد.'],['سرویس را اضافه و روشن کنید','به همین صفحه برگردید، «افزودن سرویس» را بزنید و اتصال را روشن کنید.']]},
+ save:{b:'کمتر حجم مصرف کنید',s:'فیلترشکن فقط برای بعضی برنامه‌ها',w:'حجم مصرف زیاد تمام اینترنت بانک برنامه اینستاگرام تلگرام',st:[['منوی {a} را باز کنید','«Per-app settings» را بزنید. اگر برنامه فارسی است: «تنظیمات به تفکیک برنامه».'],['آن را فعال کنید','گزینهٔ بالای صفحه را روشن کنید: Enable per-app یا «فعال‌سازی به تفکیک برنامه».'],['برنامه‌های لازم را انتخاب کنید','بقیهٔ برنامه‌ها مستقیم وصل می‌شوند و از حجم سرویس کم نمی‌کنند. بعد یک بار قطع و وصل کنید.']]},
+ bg:{b:'اتصال خودش قطع می‌شود',s:'وقتی صفحهٔ گوشی اندروید خاموش است',w:'قطع باتری پس زمینه خاموش خودکار نوتیفیکیشن دیر میرسد',st:[['تنظیمات باتری برنامه را باز کنید','در تنظیمات گوشی، {a} را در فهرست برنامه‌ها پیدا کنید و «باتری» را بزنید.'],['محدودیت را بردارید','«بدون محدودیت» یا Unrestricted را انتخاب کنید. نام آن در بعضی گوشی‌ها کمی فرق دارد.']]}},stuck:'گیر کردم',here:'اینجا',server:'سرور {n}',install:'نصب',sv:'سرویس شما',
  d_ph:'گوشی',d_pc:'لپ‌تاپ یا تلویزیون',d_phd:'با دوربین گوشی دوم اسکن کنید. همین صفحه با برنامهٔ مناسب آن گوشی باز می‌شود.',d_pcd:'لینک را برای خودتان بفرستید و در مرورگر آن دستگاه باز کنید.',share:'فرستادن لینک',priv:'این لینک خصوصی است؛ فقط روی دستگاه‌های خودتان باز کنید.',
  h_t:'وصل نمی‌شود؟',h_d:'چند چیز را بررسی می‌کنیم',k1:'لینک سرویس پاسخ می‌دهد',k1b:'سرور پاسخ نداد',k1d:'از سرور جواب گرفتیم',k1bd:'اینترنت یا سرور مشکل دارد',k2:'سرویس فعال است',k3:'حجم دارید',k3b:'حجم تمام شده است',k4:'ساعت دستگاه درست است',k4d:'با ساعت سرور یکی است',k4f:'ساعت دستگاه جلو است',k4s:'ساعت دستگاه عقب است',k4bd:'{n} با ساعت درست فرق دارد',k4u:'ساعت بررسی نشد',k4ud:'سرور ساعتش را نفرستاد',wait:'در حال بررسی…',min:'دقیقه',
  f_net:['اینترنت را بررسی کنید','اینترنت دستگاه را یک بار خاموش و روشن کنید. اگر برنامهٔ دیگری روشن است، آن را ببندید.'],f_gone:['لینک معتبر نیست','این لینک اشتراک حذف یا عوض شده است. از پشتیبانی لینک جدید بگیرید.'],f_end:['سرویس تمام شده است','برای وصل شدن دوباره، سرویس را تمدید کنید.'],f_off:['سرویس غیرفعال است','برای پیگیری به پشتیبانی پیام بدهید.'],f_clk:['مشکل پیدا شد','ساعت اشتباه جلوی اتصال را می‌گیرد. در تنظیمات دستگاه، «تاریخ و زمان خودکار» را روشن کنید.'],f_ok:'از سمت سرویس مشکلی نیست',tips:['در برنامه، اشتراک را به‌روزرسانی کنید.','یک سرور دیگر انتخاب کنید و دوباره وصل شوید.','اگر فیلترشکن دیگری روشن است، خاموشش کنید.'],again:'دوباره بررسی کن',fixed:'درست کردم، دوباره بررسی کن',
@@ -659,7 +691,7 @@ fa:{n1:'داشبورد',na:'برنامه‌ها',n3:'پشتیبانی',n2:'تن�
  sp_d:'سؤال یا مشکل؟ به ما پیام بدهید',sp_open:'پشتیبانی باز است',sp_closed:'پشتیبانی بسته است',sp_mo:'همین حالا پیام بدهید. {d} تا پایان ساعت پشتیبانی مانده است.',sp_mc:'پیام بدهید تا از {o} جواب بگیرید. {d} تا شروع ساعت پشتیبانی مانده است.',sp_go:'پیام در تلگرام',sp_h:'ساعت پشتیبانی',sp_to:' تا ',sp_n:'الان به وقت ایران',sp_i:'آیدی تلگرام',sp_hr:'ساعت',sp_mn:'دقیقه',sp_and:' و ',
  se_d:'ظاهر صفحه را انتخاب کنید',thm:'تم',md:'حالت نمایش',mdd:'تیره',mdl:'روشن',th:{logo:'آبی لوگو',mono:'سیاه و سفید',violet:'رویای کیهانی',green:'سبز',yellow:'زرد',purple:'بنفش',xmas:'کریسمس'},lt_t:'حالت سبک',lt_d:'حرکت‌ها و ذرات تزئینی خاموش می‌شوند تا صفحه روی گوشی‌های ضعیف روان‌تر باشد.',in_t:'نصب روی گوشی',in_d:'این صفحه را مثل یک اپ به صفحهٔ اصلی گوشی اضافه کنید تا با یک لمس باز شود.',in_b:'نصب اپ',in_ios:'در Safari دکمهٔ «اشتراک‌گذاری» را بزنید و «Add to Home Screen» را انتخاب کنید.',
  xc_d:'{n} روز تا کریسمس',xc_1:'فردا کریسمس است!',xc_m:'کریسمس مبارک!',xc_n:'سال نو مبارک!',
- t_rn:'سلام. می‌خواهم سرویس «{u}» را تمدید کنم.',t_sp:'سلام. دربارهٔ سرویس «{u}» سؤال دارم.',t_st:'سلام. در نصب {a} روی {o}، قدم {i} گیر کرده‌ام. سرویس: «{u}»',t_fx:'سلام. سرویس «{u}» وصل نمی‌شود.\nنتیجهٔ بررسی:\n{r}',
+ t_rn:'سلام. می‌خواهم سرویس «{u}» را تمدید کنم.',t_sp:'سلام. دربارهٔ سرویس «{u}» سؤال دارم.',t_q:'سلام. دربارهٔ «{q}» راهنمایی می‌خواهم. سرویس: «{u}»',t_st:'سلام. در نصب {a} روی {o}، قدم {i} گیر کرده‌ام. سرویس: «{u}»',t_fx:'سلام. سرویس «{u}» وصل نمی‌شود.\nنتیجهٔ بررسی:\n{r}',
  u:['بایت','کیلوبایت','مگ','گیگ','ترابایت']},
 en:{n1:'Dashboard',na:'Apps',n3:'Support',n2:'Settings',to_lang:'فارسی',hello:'Hi {u}',
  st_ok:'Service is active',st_warn:'Running low',st_bad:'Almost finished',st_end:'Service has ended',st_hold:'Ready for first connection',st_off:'Service is disabled',
@@ -674,11 +706,18 @@ en:{n1:'Dashboard',na:'Apps',n3:'Support',n2:'Settings',to_lang:'فارسی',hel
  l_new:'Connecting for the first time?',l_new2:'Picture guide, step by step',l_dev:'Set up another device',l_dev2:'Second phone, laptop or TV',l_fix:'Can’t connect?',l_fix2:'Finds the problem for you',l_msg:'Still not connecting?',l_msg2:'Send the check result to support',
  os:{android:'Android',ios:'iPhone',windows:'Windows',mac:'Mac',linux:'Linux'},you:'Your device: {o}',rec:'Our pick',pick:'Your choice',free:'Free',a_one:'One-tap setup',a_cp:'Set up by copying the link',others:'Other options',other_os:'This app is for {o}. Open this page on that device.',
  s1:'Install the app',s2:'Add the service',s2c:'Copy service link',s3:'Turn it on',s_ok:'Done',s_dl:'Download',s_one:'One tap',s_pic:'With pictures',s_v:'Then Ctrl+V in the app',pics:'Picture guide',
- step:'Step {i} of 3',close:'Close',back:'Previous',
+ step:'Step {i} of {n}',close:'Close',back:'Previous',
  g1:'Install {a}',g1d:'The button below opens the download page. Come back here after installing.',g1p:'On the download page, get the file for {o} and install it. Then come back here.',g1f:'On the download page, get the file whose name ends with {f}. Install it, then come back here.',g1b:'Download app',g1n:'Installed, next',g1s:'I already have it',
  g2:'Add your service',g2d:'Tap the button below to send your service to {a}. If it asks for permission, accept.',g2c:'Copy the link',g2cd:'Copy the service link and paste it in {a}.',g2v:'Copy the link, open the {a} window and press Ctrl+V.',g2b:'Add to {a}',g2cb:'Copy link',g2n:'Added, next',g2s:'Didn’t open? Copy the link',
  on:{fab:['Tap the round button','Pick a server, then tap the round button at the bottom of the app.'],slide:['Slide to connect','Open Configs at the bottom, pick a server and slide the connect button.'],connect:['Tap the connect button','Open Configs at the bottom, pick a server and tap the connect button.'],start:['Press start','Press the start button on the app’s Dashboard page.'],sw:['Turn the switch on','On the app’s main page, pick a server and turn the connection switch on.'],bar:['Turn the proxy on','Update the subscription, pick a server and choose Set system proxy at the bottom.']},
- g3b:'I’m connected',g3ok:'Great! Enjoy your service.',stuck:'I’m stuck',here:'Here',server:'Server {n}',install:'Install',sv:'Your service',
+ g3b:'I’m connected',w_1:'Waiting for your connection…',w_2:'No connection seen yet. If it does not connect, tap “I’m stuck”.',w_3:'A device is connected to this service right now. If it is this one, tap “I’m connected”.',
+ dn:'You’re connected!',dn_1:'We just saw your connection.',dn_2:'Enjoy your service.',dn_l:'Last connection',dn_n:'Just now',dn_a:'App',dn_h:'Go to dashboard',
+ le:'Tutorials',le_d:'Short, with pictures',le_all:'All tutorials',le_all2:'Speed, updates, TV and saving data',le_q:'For example: slow speed',le_1:'First connection',le_1s:'Picture guide, 3 steps',le_v:'Short video',le_vb:'Step-by-step guide',le_n:'{n} steps',le_0:'Nothing found',le_02:'Ask support about this',next:'Next step',fin:'Done',update:'Update',bank:'Bank',bat:'Battery',nolim:'Unrestricted',limd:'Restricted',
+ tp:{swap:{b:'Change the server',s:'When it gets slow',w:'speed slow server location country ping youtube disconnect',st:[['Open the app','You will see the list of servers in {a}.'],['Tap another server','If that one is slow too, try the next.'],['Connect again','Turn the connection off and on once so the new server is used.']]},
+ upd:{b:'Update your service',s:'When the servers have changed',w:'update refresh subscription new servers renewed not working connect',st:[['Update the subscription','In {a}, find {f} and tap it.'],['Pick a server','Choose a server from the new list and connect again.']]},
+ tv:{b:'Connect a TV',s:'Android TVs and boxes',w:'tv television android box xiaomi',st:[['Get the link to your TV','Send the link to yourself, for example in a messenger or email that is also on the TV.'],['Open the link on the TV','This page opens in the TV’s browser. Go to “Apps”.'],['Install the app','Press “Install the app”. {a} also has a TV version.'],['Add your service and turn it on','Come back to this page, press “Add the service” and turn the connection on.']]},
+ save:{b:'Use less data',s:'VPN for selected apps only',w:'data usage save traffic bank app instagram telegram per-app',st:[['Open the {a} menu','Tap “Per-app settings”.'],['Turn it on','Switch on “Enable per-app” at the top of the page.'],['Choose the apps that need it','All other apps connect directly and do not use your data plan. Then reconnect once.']]},
+ bg:{b:'It disconnects by itself',s:'When an Android phone’s screen is off',w:'disconnect battery background screen off notifications late',st:[['Open the app’s battery settings','In your phone settings, find {a} in the app list and tap “Battery”.'],['Remove the limit','Choose “Unrestricted”. The name differs a little on some phones.']]}},stuck:'I’m stuck',here:'Here',server:'Server {n}',install:'Install',sv:'Your service',
  d_ph:'Phone',d_pc:'Laptop or TV',d_phd:'Scan with the other phone’s camera. This page opens there with the right app for it.',d_pcd:'Send the link to yourself and open it in that device’s browser.',share:'Send link',priv:'This link is private. Only open it on your own devices.',
  h_t:'Can’t connect?',h_d:'Checking a few things for you',k1:'Service link responds',k1b:'The server did not respond',k1d:'We got an answer from the server',k1bd:'A problem with the internet or the server',k2:'Service is active',k3:'You have data left',k3b:'Data is used up',k4:'Device clock is right',k4d:'It matches the server clock',k4f:'Device clock is ahead',k4s:'Device clock is behind',k4bd:'{n} off the correct time',k4u:'Clock not checked',k4ud:'The server did not send its time',wait:'Checking…',min:'min',
  f_net:['Check your internet','Turn your internet off and on once. If another VPN is on, close it.'],f_gone:['This link is not valid','The subscription link was removed or changed. Ask support for a new one.'],f_end:['Your service has ended','Renew to connect again.'],f_off:['Your service is disabled','Message support to follow up.'],f_clk:['Problem found','A wrong clock blocks the connection. Turn on automatic date and time in your device settings.'],f_ok:'Your service is fine',tips:['Update the subscription in the app.','Pick another server and connect again.','If another VPN is on, turn it off.'],again:'Check again',fixed:'Fixed it, check again',
@@ -686,7 +725,7 @@ en:{n1:'Dashboard',na:'Apps',n3:'Support',n2:'Settings',to_lang:'فارسی',hel
  sp_d:'Question or problem? Message us',sp_open:'Support is open',sp_closed:'Support is closed',sp_mo:'Message us now. Support closes in {d}.',sp_mc:'Leave a message and get an answer from {o}. Support opens in {d}.',sp_go:'Message on Telegram',sp_h:'Support hours',sp_to:' – ',sp_n:'Time in Iran now',sp_i:'Telegram ID',sp_hr:'h',sp_mn:'min',sp_and:' ',
  se_d:'Choose how this page looks',thm:'Theme',md:'Appearance',mdd:'Dark',mdl:'Light',th:{logo:'Logo Blue',mono:'Black & White',violet:'Cosmic Dream',green:'Green',yellow:'Yellow',purple:'Purple',xmas:'Christmas'},lt_t:'Lite mode',lt_d:'Turns off motion and decorative particles so the page runs smoothly on slower phones.',in_t:'Install on your phone',in_d:'Add this page to your home screen like an app, so it opens with one tap.',in_b:'Install app',in_ios:'In Safari, tap Share and choose “Add to Home Screen”.',
  xc_d:'{n} days until Christmas',xc_1:'Christmas is tomorrow!',xc_m:'Merry Christmas!',xc_n:'Happy New Year!',
- t_rn:'Hello. I would like to renew the service “{u}”.',t_sp:'Hello. I have a question about the service “{u}”.',t_st:'Hello. I am stuck at step {i} of setting up {a} on {o}. Service: “{u}”',t_fx:'Hello. The service “{u}” does not connect.\nCheck result:\n{r}',
+ t_rn:'Hello. I would like to renew the service “{u}”.',t_sp:'Hello. I have a question about the service “{u}”.',t_q:'Hello. I need help with “{q}”. Service: “{u}”',t_st:'Hello. I am stuck at step {i} of setting up {a} on {o}. Service: “{u}”',t_fx:'Hello. The service “{u}” does not connect.\nCheck result:\n{r}',
  u:['B','KB','MB','GB','TB']}};
 const SUP=CFG.sup;
 // support hours text follows the settings: 9 -> "۹ صبح" / "9:00 AM", 24 -> "۱۲ شب" / "midnight"
@@ -734,8 +773,18 @@ const link=a=>a.add?safe(a.add.replace('{url}',SUB).replace('{enc}',encodeURICom
 const logo=(a,c='')=>`<img class="lg ${c}" src="${esc(/^https:/.test(a.icon)?a.icon:CFG.icon+'a-'+a.icon)}" alt="" width="76" height="76" loading="lazy">`;
 const row=(i,b,s,x)=>`<${x[0]=='a'?'a':'button type="button"'} class="li" ${x.slice(1)}><span class="ib">${ic(i)}</span><span><b>${b}</b><small>${s}</small></span><span class="e">${ic('go','fl')}</span></${x[0]=='a'?'a':'button'}>`;
 const rowDev=()=>row('tv',t('l_dev'),t('l_dev2'),'b data-do="dev"'),rowFix=()=>row('help',t('l_fix'),t('l_fix2'),'a href="#help"');
-function connect(){const a=cur(DEV);if(a&&a.add&&prog(a)>0){toast(t('opening',{a:a.name}));location.href=link(a);setP(a,2)}else guide(a,prog(a)>0?2:1)}
+function connect(){const a=cur(DEV);if(a&&a.add&&prog(a)>0){toast(t('opening',{a:a.name}));location.href=link(a);setP(a,2);tapped()}else guide(a,prog(a)>0?2:1)}
 
+const rowAll=()=>row('book',t('le_all'),t('le_all2'),'a href="#learn"');
+// ----- "you're connected": the panel's online_at is the last time this service moved data (written every 10 seconds, once a minute on some panels) -----
+// a connection counts as new only when the service was seen offline first, so a device that was already online is never mistaken for this one
+const CN={off:0,ok:false},FR=15e4,seen=(c,on,now)=>{if(!on||now-on>FR)c.off=now;return c.off>0&&on>c.off};
+const onl=()=>D?exp(D.online_at):0,fresh=()=>{const o=onl();return!!o&&Date.now()+SKEW-o<=FR};
+const take=j=>{D=j;OFF=0;AT=Date.now();return CN.ok=seen(CN,exp(j.online_at),AT+SKEW)};
+let WQ=0;
+async function watch(n,ok,each){const q=++WQ;for(let i=0;i<n;){await new Promise(f=>setTimeout(f,5e3));if(q!=WQ)return;if(document.hidden)continue;i++;
+try{const j=await jget(P+'/info',8e3);if(q!=WQ)return;if(j&&typeof j=='object'&&take(j))return ok()}catch(e){if(q!=WQ)return}if(each)each(i)}}
+const tapped=()=>{if(D&&'online_at' in D)watch(36,()=>{toast(t('dn'));view()})};
 function apps(){const a=cur(AO),n=prog(a),o=t('os.'+AO),first=a==of(AO)[0],
 st=(i,tag,at,tx,s)=>`<${tag} class="${i<=n?'d':i==n+1?'on':''}" ${at}><em>${i<=n?ic('ok'):nf(i,0)}</em><span>${tx}</span><small>${i<=n?t('s_ok'):s}</small></${tag.split(' ')[0]}>`;
 $('#ap').innerHTML=`<div class="dv wd" role="group" aria-label="${t('na')}">${OSS.filter(x=>of(x).length).map(x=>`<button type="button" data-do="os" data-v="${x}" aria-pressed="${x==AO}">${osi(x)}${t('os.'+x)}</button>`).join('')}</div>
@@ -746,23 +795,57 @@ ${a.add?st(2,'a',`data-do="s2" href="${esc(link(a))}"`,t('s2'),t('s_one')):st(2,
 ${st(3,'button type="button"','data-do="guide" data-v="3"',t('s3'),t('s_pic'))}</div>
 <button type="button" class="bt" data-do="guide" data-v="1">${ic('book')}${t('pics')}</button></div>
 ${of(AO).length>1?`<h2 class="sec">${t('others')}</h2><div class="c ls">${of(AO).filter(x=>x!=a).map(x=>`<button type="button" class="li" data-do="app" data-v="${esc(x.name)}">${logo(x)}<span><b><bdi>${esc(x.name)}</bdi></b><small>${t(x.add?'a_one':'a_cp')}</small></span><span class="e">${esc(x.price||t('free'))}${ic('go','fl')}</span></button>`).join('')}</div>`:''}</div>
-<div class="R"><div class="c ls">${rowDev()}${rowFix()}</div><div class="c pq qd"><div class="q" data-qr></div><b>${t('scan')}</b><small>${t('d_phd')}</small></div></div>`;qrs()}
+<div class="R"><div class="c ls">${rowDev()}${rowFix()}${rowAll()}</div><div class="c pq qd"><div class="q" data-qr></div><b>${t('scan')}</b><small>${t('d_phd')}</small></div></div>`;qrs()}
 
 // ----- step-by-step guide: one task per screen, with a drawn picture of the button to press -----
 let G=null;
 function guide(a,i){if(!a)return;G={a,i,hit:0};gd();const d=$('#gd');if(!d.open)d.showModal()}
+const frame=(w,b)=>`<div class="dev ${w?'win':''}" aria-hidden="true">${b}</div>`;
 const scr=(a,i)=>{const w=PC(a.os),bar=`<div class="ab">${esc(a.name)}</div>`,sv=[1,2,3].slice(0,w?2:3).map(n=>`<div class="rw ${n==1?'s':''}"><i></i>${t('server',{n:nf(n,0)})}</div>`).join('');let b;
 if(i==1)b=`<div class="mid">${logo(a)}<bdi>${esc(a.name)}</bdi><span class="hit">${t('install')}</span></div>`;
 else if(i==2)b=a.add?`${bar}<div class="mid">${logo(a)}<span class="hit">${ic('ok')}${t('sv')}</span></div>`:`${bar}<div class="mid"><div class="kb">${w?`<span class="hit">${a.os=='mac'?'⌘':'Ctrl'}</span>+<span class="hit">V</span>`:`<span class="hit">Paste</span>`}</div>${t('sv')}</div>`;
 else b=bar+(a.on=='sw'?`<div class="hit sw2">Connect</div>${sv}`:a.on=='slide'?`${sv}<div class="hit wide">Slide to Connect ›</div>`:a.on=='connect'?`${sv}<div class="hit wide">Connect</div>`:a.on=='bar'?`${sv}<div class="hit wide">Set system proxy</div>`:`${a.on=='start'?'':sv}<span class="lb">${t('here')}</span><div class="hit fab">${ic('play')}</div>`);
-return`<div class="dev ${w?'win':''}" aria-hidden="true">${b}</div>`};
-function gd(){const{a,i,hit}=G,o=t('os.'+a.os),v={a:esc(a.name),o,f:`<bdi>${esc(a.file||'')}</bdi>`},w=PC(a.os),on=t('on.'+(a.on||'start'));
+return frame(w,b)};
+const stp=(i,n)=>t('step',{i:nf(i,0),n:nf(n,0)}),pg=(i,n)=>`<div class="pg" aria-hidden="true">${Array.from({length:n},(_,k)=>`<i class="${k<i?'f':''}"></i>`).join('')}</div>`,
+xb=()=>`<button type="button" class="x" data-do="close" aria-label="${t('close')}">${ic('x')}</button>`,bb=()=>`<button type="button" class="x" data-do="gback" aria-label="${t('back')}">${ic('go',L=='fa'?'rt':'')}</button>`,
+ask=(h,x)=>`<a href="${esc(tg(h))}" target="_blank" rel="noopener noreferrer">${x}</a>`;
+function done(){const a=G.a,s=D&&svc(D,Date.now()),kv=(k,v)=>`<div class="kv"><span>${k}</span><b>${v}</b></div>`;put($('#gd'),`<div class="pw dn"><img class="big" src="${esc(CFG.icon)}ninja" alt="" width="520" height="507"><h1 id="gh" tabindex="-1" autofocus>${t('dn')}</h1><p class="d" role="status">${t(G.seen?'dn_1':'dn_2')}</p>
+<div class="k">${fresh()?kv(t('dn_l'),t('dn_n')):''}${kv(t('dn_a'),`<bdi>${esc(a.name)}</bdi>`)}${s?kv(t('vol'),s.lim?fmt(s.rem):t('unl')):''}</div>
+<div class="pb"><button type="button" data-do="home">${t('dn_h')}</button><button type="button" data-do="gdev">${ic('tv')}${t('l_dev')}</button></div></div>`);$('#gh').focus({preventScroll:true})}
+function gd(){if(G.tp)return topic();if(G.done)return done();const{a,i,hit}=G,o=t('os.'+a.os),v={a:esc(a.name),o,f:`<bdi>${esc(a.file||'')}</bdi>`},w=PC(a.os),on=t('on.'+(a.on||'start'));
 const h=i==1?t('g1',v):i==2?t(a.add?'g2':'g2c',v):on[0],d=i==1?t(a.file?'g1f':w?'g1p':'g1d',v):i==2?t(a.add?'g2d':w?'g2v':'g2cd',v):on[1];
 const main=i==3?`<button type="button" data-do="gok">${t('g3b')}</button>`:hit?`<button type="button" data-do="gnext">${t(i==1?'g1n':'g2n')}</button>`:i==1?`<a data-do="g1" href="${esc(safe(a.get))}" target="_blank" rel="noopener noreferrer">${t('g1b')}</a>`:a.add?`<a data-do="g2" href="${esc(link(a))}">${t('g2b',v)}</a>`:`<button type="button" data-do="g2c">${t('g2cb')}</button>`;
-put($('#gd'),`<div class="pw"><div class="pg" aria-hidden="true">${[1,2,3].map(n=>`<i class="${n<=i?'f':''}"></i>`).join('')}</div><div class="ph">${logo(a)}<span>${t('step',{i:nf(i,0)})}</span>${i>1?`<button type="button" class="x" data-do="gback" aria-label="${t('back')}">${ic('go',L=='fa'?'rt':'')}</button>`:''}<button type="button" class="x" data-do="close" aria-label="${t('close')}">${ic('x')}</button></div>
-<h1 id="gh" tabindex="-1">${h}</h1><p class="d">${d}</p>${i==1&&!hit?`<button type="button" class="d2" data-do="gnext">${t('g1s')}</button>`:i==2&&a.add?`<button type="button" class="d2" data-do="g2c">${t('g2s')}</button>`:''}${scr(a,i)}
-<div class="pb">${main}<a href="${esc(tg(t('t_st',{a:a.name,o,i:nf(i,0),u:who()})))}" target="_blank" rel="noopener noreferrer">${t('stuck')}</a></div></div>`);
-$('#gh').focus({preventScroll:true})}
+put($('#gd'),`<div class="pw">${pg(i,3)}<div class="ph">${logo(a)}<span>${stp(i,3)}</span>${i>1?bb():''}${xb()}</div>
+<h1 id="gh" tabindex="-1" autofocus>${h}</h1><p class="d">${d}</p>${i==1&&!hit?`<button type="button" class="d2" data-do="gnext">${t('g1s')}</button>`:i==2&&a.add?`<button type="button" class="d2" data-do="g2c">${t('g2s')}</button>`:i==3&&D&&'online_at' in D?`<p class="wt" id="wt" role="status"></p>`:''}${scr(a,i)}
+<div class="pb">${main}${ask(t('t_st',{a:a.name,o,i:nf(i,0),u:who()}),t('stuck'))}</div></div>`);
+$('#gh').focus({preventScroll:true});
+if(i==3&&$('#wt')){const w=(k,s)=>{const e=$('#wt');if(e)e.innerHTML=(s?'<i></i>':'')+`<span>${t(k)}</span>`},ok=()=>{setP(a,3);G.done=G.seen=1;gd()};
+const say=n=>fresh()?w('w_3'):n<9?w('w_1',1):w('w_2');if(a.os==DEV&&CN.ok&&fresh())return ok();say(0);watch(60,ok,say)}else WQ++}
+
+// ----- tutorials: short topics in the same step-by-step screens; a topic or the first-connection card can have a video (CFG.videos) -----
+const UPN={v2rayng:'Update subscriptions',v2rayn:'Update subscriptions without proxy',flclash:'Update',singbox:'Update'};
+const vid=k=>/^(https:\/\/|\/(?!\/))/.test(CFG.videos[k]||'')?`<video class="vv" src="${esc(CFG.videos[k])}" controls playsinline preload="metadata"></video>`:'';
+// which app a topic talks about; topics without a fitting app in the list are not shown
+const TPA={swap:()=>cur(DEV),upd:()=>cur(DEV),tv:()=>of('android').find(a=>a.icon=='v2rayng')||cur('android'),save:()=>of('android').find(a=>a.icon=='v2rayng'),bg:()=>cur('android')},TPI={swap:'swap',upd:'renew',tv:'tv',save:'bolt',bg:'bat'};
+const tps=()=>Object.keys(TPA).filter(k=>TPA[k]());
+const tpic=(k,i,a)=>{const w=PC(a.os),bar=`<div class="ab">${esc(a.name)}</div>`,rw=(x,s,h)=>`<div class="rw ${s?'s':''} ${h?'hit':''}"><i></i>${x}</div>`,sv=(s,h)=>[1,2,3].slice(0,w?2:3).map(n=>rw(t('server',{n:nf(n,0)}),n==s,n==h)).join(''),mn=(x)=>`<div class="rw p"></div><div class="hit wide">${x}</div>`,web=x=>frame(1,`<div class="ab"><span class="url">${esc(SUB.replace(/^https?:\/\//,''))}</span></div><div class="mid">${x}</div>`);
+if(k=='swap')return i==1?frame(w,bar+sv(1)):i==2?frame(w,bar+sv(0,2)):scr(a,3);
+if(k=='upd')return i==1?frame(w,bar+sv(1)+`<div class="hit wide">${ic('renew')}${UPN[a.icon]?'Update':t('update')}</div>`):frame(w,bar+sv(0,1));
+if(k=='tv')return i==1?frame(0,`<div class="mid"><span class="hit">${ic('send')}${t('share')}</span></div>`):i==2?web(`<span class="hit">${ic('grid')}${t('na')}</span>`):web(`${logo(a)}<span class="hit">${t(i==3?'s1':'s2')}</span>`);
+if(k=='save')return i==1?frame(0,bar+`<div class="hit wide sm">Per-app settings</div>`):i==2?frame(0,bar+`<div class="hit sw2">Enable per-app</div>`):frame(0,bar+rw('Instagram',1)+rw('Telegram',1)+rw(t('bank')));
+return i==1?frame(0,`<div class="mid">${logo(a)}<bdi>${esc(a.name)}</bdi><span class="hit">${ic('bat')}${t('bat')}</span></div>`):frame(0,`<div class="ab">${t('bat')}</div>`+rw(t('limd'))+rw(t('nolim'),1,1))};
+function topic(){WQ++;const{tp,i}=G,x=T[L].tp[tp],a=TPA[tp](),n=x.st.length,v={a:`<bdi>${esc(a.name)}</bdi>`,f:`<bdi>«${UPN[a.icon]||'Update'}»</bdi>`},f=s=>s.replace(/\{(\w)\}/g,(m,k)=>v[k]);
+put($('#gd'),`<div class="pw">${pg(i,n)}<div class="ph"><span class="ib">${ic(TPI[tp])}</span><span>${stp(i,n)}</span>${i>1?bb():''}${xb()}</div><h1 id="gh" tabindex="-1" autofocus>${f(x.st[i-1][0])}</h1><p class="d">${f(x.st[i-1][1])}</p>${tp=='tv'&&i==1?`<button type="button" class="d2" data-do="${navigator.share?'share':'copy'}">${t(navigator.share?'share':'copy')}</button>`:''}${i==1&&vid(tp)||tpic(tp,i,a)}
+<div class="pb"><button type="button" data-do="${i<n?'tnext':'close'}">${t(i<n?'next':'fin')}</button>${ask(t('t_q',{q:x.b,u:who()}),t('stuck'))}</div></div>`);$('#gh').focus({preventScroll:true})}
+const norm=s=>s.toLowerCase().replace(/ي/g,'ی').replace(/ك/g,'ک').replace(/[أإآ]/g,'ا').replace(/[\u064b-\u0652\u0654]/g,'').replace(/\u200c/g,' ').replace(/\s+/g,' ').trim();
+// how many of the typed words a text contains (spaces inside words and the last letter of long words do not matter)
+const hits=(q,s)=>{const h=norm(s),g=h.replace(/ /g,'');return norm(q).split(' ').filter(w=>[w,w.length>4?w.slice(0,-1):w].some(x=>h.includes(x)||g.includes(x))).length};
+function learn(){const q=$('#lq').value.trim(),x=T[L].tp;$('#lq').placeholder=t('le_q');$('#lq').setAttribute('aria-label',t('le_q'));$('#le1s').textContent=t(vid('first')?'le_v':'le_1s');
+const all=tps().map(k=>[[x[k].b,x[k].s,x[k].w].join(' '),`<button type="button" class="li" data-do="topic" data-v="${k}"><span class="ib">${ic(TPI[k])}</span><span><b>${x[k].b}</b><small>${x[k].s}</small></span><span class="e">${t('le_n',{n:nf(x[k].st.length,0)})}</span></button>`]);
+all.push([[t('l_fix'),t('l_fix2'),t('k4')].join(' '),rowFix()]);if(q)all.push([t('l_dev')+' '+t('l_dev2'),rowDev()]);
+const sc=all.map(z=>q?hits(q,z[0]):1),mx=Math.max(...sc),r=all.filter((z,i)=>mx&&sc[i]==mx).map(z=>z[1]);
+$('#lel').innerHTML=r.join('')||row('chat',t('le_0'),t('le_02'),`a target="_blank" rel="noopener noreferrer" href="${esc(tg(t('t_q',{q,u:who()})))}"`)}
+$('#lq').addEventListener('input',learn);
 
 // ----- second device: QR for a phone, the link itself for a laptop or a TV -----
 let DM='ph';
@@ -778,7 +861,7 @@ let HQ=0,HR=[],RDY=0; // RDY: the first load is finished, so the check runs once
 const ckRow=([ok,b,s])=>`<div class="li ${ok==null?'wait':ok?'':'bad'}"><span class="m">${ok==null?'':ok?ic('ok'):'!'}</span><span><b>${b}</b><small>${s}</small></span></div>`;
 async function help(){const q=++HQ;$('#fix').innerHTML='';$('#ck').innerHTML=[1,2,3,4].map(i=>ckRow([null,t('k'+i),t('wait')])).join('');
 let code=0,srv=0,now=0;const c=new AbortController(),tm=setTimeout(()=>c.abort(),1e4),pause=new Promise(f=>setTimeout(f,rm()?0:700));
-try{const r=await fetch(P+'/info',{signal:c.signal,cache:'no-store'});now=Date.now();code=r.status;srv=Date.parse(r.headers.get('date')||'');if(r.ok){const j=await r.json();if(j&&typeof j=='object'){D=j;OFF=0;AT=Date.now()}else code=0}}catch(e){code=0}clearTimeout(tm);await pause;if(q!=HQ)return;
+try{const r=await fetch(P+'/info',{signal:c.signal,cache:'no-store'});now=Date.now();code=r.status;srv=Date.parse(r.headers.get('date')||'');if(r.ok){const j=await r.json();if(j&&typeof j=='object'){if(srv)SKEW=srv-now;take(j)}else code=0}}catch(e){code=0}clearTimeout(tm);await pause;if(q!=HQ)return;
 const ok=code>=200&&code<300,gone=code>=400&&code<500&&code!=408&&code!=429,s=D&&svc(D,srv||Date.now()),ck=clk(srv,now),out=[];let f='';
 out.push(ok?[1,t('k1'),t('k1d')]:gone?[0,t('f_gone')[0],t('er_t')]:[0,t('k1b'),t('k1bd')]);
 if(!ok)f=gone?'gone':'net';
@@ -789,7 +872,7 @@ out.push(ck==null?[1,t('k4u'),t('k4ud')]:ck?[0,t(ck>0?'k4f':'k4s'),t('k4bd',{n:d
 HR=out;$('#ck').innerHTML=out.map(ckRow).join('');
 const btn=k=>`<button type="button" class="bt" data-do="help">${t(k)}</button>`,x=f&&t('f_'+f);
 $('#fix').innerHTML=f?`<div class="fx"><h2>${x[0]}</h2><p>${x[1]}</p>${f=='end'?`<a class="bt" href="${esc(tg(t('t_rn',{u:who()})))}" target="_blank" rel="noopener noreferrer">${t('c_rn')}</a>`:/gone|off/.test(f)?`<a class="bt" href="${esc(tg(t('t_sp',{u:who()})))}" target="_blank" rel="noopener noreferrer">${t('c_sp')}</a>`:btn('fixed')}</div>`:`<div class="fx good"><h2>${t('f_ok')}</h2><ol>${t('tips').map(z=>`<li>${z}</li>`).join('')}</ol>${btn('again')}</div>`;
-$('#hpl').innerHTML=row('chat',t('l_msg'),t('l_msg2'),`a target="_blank" rel="noopener noreferrer" href="${esc(tg(t('t_fx',{u:who(),r:HR.map(z=>(z[0]?'✓ ':'✗ ')+z[1]+(z[0]?'':' ('+z[2]+')')).join('\n')+'\n'+t('os.'+DEV)+(cur(DEV)?', '+cur(DEV).name:'')})))}"`)}
+$('#hpl').innerHTML=row('chat',t('l_msg'),t('l_msg2'),`a target="_blank" rel="noopener noreferrer" href="${esc(tg(t('t_fx',{u:who(),r:HR.map(z=>(z[0]?'✓ ':'✗ ')+z[1]+(z[0]?'':' ('+z[2]+')')).join('\n')+(onl()?'\n'+t('dn_l')+': '+(fresh()?t('dn_n'):ago(onl()-SKEW)):'')+'\n'+t('os.'+DEV)+(cur(DEV)?', '+cur(DEV).name:'')})))}"`)}
 
 // ----- support hours -----
 const p2=n=>(+n).toLocaleString(LC(),{minimumIntegerDigits:2,useGrouping:false});
@@ -863,15 +946,15 @@ if(ok)sc.dataset.ok=1;else if(sc.dataset.ok)toast(t('err'));else sc.hidden=true;
 draw(ok&&u.length)}
 
 // ----- pages, language, theme -----
-const PG={'#apps':'ap','#support':'su','#settings':'se','#help':'hp'};
+const PG={'#apps':'ap','#support':'su','#settings':'se','#help':'hp','#learn':'le'};
 const page=()=>PG[location.hash]||(D?'ui':'er');
 function hero(){const p=page(),s=D&&svc(D,Date.now()),h=$('#h1'),b=$('#h2');delete b.dataset.k;H.style.setProperty('--dn',p=='ui'&&s?(s.k=='end'||s.k=='off'?1:s.f==null?0:1-s.f).toFixed(2):0);h.className='';
 if(p=='ui'){const u=String(D.username||'');h.innerHTML=t('hello',{u:`<bdi>${esc(u).replace(/[_.@-]/g,'$&<wbr>')}</bdi>`});h.className=u.length>9?'sm':'';b.dataset.k=s.k;b.textContent=t('st_'+s.k)}
-else{h.textContent=t({ap:'na',su:'n3',se:'n2',hp:'h_t',er:'er_t'}[p]);b.textContent=p=='ap'?t('you',{o:t('os.'+DEV)}):p=='er'?'':t({su:'sp_d',se:'se_d',hp:'h_d'}[p])}
+else{h.textContent=t({ap:'na',su:'n3',se:'n2',hp:'h_t',er:'er_t',le:'le'}[p]);b.textContent=p=='ap'?t('you',{o:t('os.'+DEV)}):p=='er'?'':t({su:'sp_d',se:'se_d',hp:'h_d',le:'le_d'}[p])}
 $('#ftu').textContent=AT?t('upd',{t:new Date(AT).toLocaleTimeString(LC(),{hour:'2-digit',minute:'2-digit',hour12:false})}):''}
-function nav(go){const p=page();for(const i of['er','ui','ap','su','se','hp'])$('#'+i).hidden=i!=p||i=='er'&&!EK;
-$('#nav').innerHTML=[['#home','home','n1'],['#apps','grid','na'],['#support','chat','n3'],['#settings','gear','n2']].map(([h,i,k])=>`<a href="${h}" ${(p=='ui'||p=='er'?'#home':p=='hp'?'#apps':location.hash)==h?'aria-current="page"':''}>${ic(i)}${t(k)}</a>`).join('');
-hero();if(p=='ap')apps();else if(p=='su')sup();else if(p=='hp'){if(RDY)help()}else if(p=='ui')draw();
+function nav(go){const p=page();for(const i of['er','ui','ap','su','se','hp','le'])$('#'+i).hidden=i!=p||i=='er'&&!EK;
+$('#nav').innerHTML=[['#home','home','n1'],['#apps','grid','na'],['#support','chat','n3'],['#settings','gear','n2']].map(([h,i,k])=>`<a href="${h}" ${(p=='ui'||p=='er'?'#home':/hp|le/.test(p)?'#apps':location.hash)==h?'aria-current="page"':''}>${ic(i)}${t(k)}</a>`).join('');
+hero();if(p=='ap')apps();else if(p=='su')sup();else if(p=='le')learn();else if(p=='hp'){if(RDY)help()}else if(p=='ui')draw();
 if(go===true){scrollTo(0,0);$('#h1').focus({preventScroll:true})}}
 addEventListener('hashchange',()=>nav(true));
 const AC=['logo','mono','violet','green','yellow','purple','xmas'],SW={logo:'#2d68fa,#1549d6,#0220a9,#ecb43a',mono:'#707070,#454545,#1c1c1c,#fff',violet:'#3a55e8,#141b9c,#03024e,#6aa9ff',green:'#5d7c35,#41681f,#23420f,#a9d06c',yellow:'#ffd46b,#ffb224,#f28a12,#ffc247',purple:'#9148c6,#6a22a2,#320850,#cf9bf5',xmas:'#23755a,#115040,#05241b,#dcbc7c'};
@@ -881,7 +964,7 @@ $('#ths').innerHTML=AC.map(k=>{const c=SW[k].split(',');return`<button type="but
 $('meta[name=theme-color]').content=getComputedStyle(H).getPropertyValue('--g1').trim();xc();SNOW.sync()}
 function tr(){H.lang=L;H.dir=L=='fa'?'rtl':'ltr';H.style.setProperty('--d',H.dir);$$('[data-t]').forEach(e=>e.textContent=t(e.dataset.t));
 $('#lgb').innerHTML=ic('globe')+`<span lang="${L=='fa'?'en':'fa'}">${t('to_lang')}</span>`;$$('[data-tg]').forEach(e=>e.href=tg(t('t_sp',{u:who()})));
-$('#sul').innerHTML=rowFix()+rowDev();document.title=(D&&D.username?D.username+' · ':'')+CFG.brand;look();view();sup();if(EK)showErr(EK);nav()}
+$('#sul').innerHTML=rowFix()+rowAll()+rowDev();document.title=(D&&D.username?D.username+' · ':'')+CFG.brand;look();view();sup();if(EK)showErr(EK);nav()}
 // Christmas theme: days left, in the footer
 function xc(){const n=new Date(),m=n.getMonth(),d=n.getDate(),y=n.getFullYear();let k='xc_d',c=0;
 if(m==11&&d>=25&&d<=26)k='xc_m';else if(m==11&&d>26||m==0&&d<=7)k='xc_n';else{c=Math.round((new Date(y,11,25)-new Date(y,m,d))/864e5);if(c==1)k='xc_1'}
@@ -893,12 +976,13 @@ const hit=()=>{const g=G,i=G.i;setTimeout(()=>{if(G==g&&G.i==i){G.hit=1;gd()}},3
 const DO={lang(){L=L=='fa'?'en':'fa';ls('lang',L);tr()},copy(){cp(SUB)},connect,dev(){dev()},dm(e){DM=e.dataset.v;dev()},share(){navigator.share({title:CFG.brand,url:SUB}).catch(()=>{})},
 range(e){R=e.dataset.v;$$('#seg button').forEach(b=>b.setAttribute('aria-pressed',b==e));usage()},
 os(e){AO=e.dataset.v;apps();$(`#ap [data-v=${AO}]`).focus()},app(e){ls('app:'+AO,e.dataset.v);apps();view();scrollTo({top:0,behavior:rm()?'auto':'smooth'})},
-s1(){setP(cur(AO),1);setTimeout(()=>{apps();view()},300)},s2(){setP(cur(AO),2);setTimeout(()=>{apps();view()},300)},s2c(){cp(SUB);setP(cur(AO),2);apps();view()},
+s1(){setP(cur(AO),1);setTimeout(()=>{apps();view()},300)},s2(){tapped();setP(cur(AO),2);setTimeout(()=>{apps();view()},300)},s2c(){cp(SUB);setP(cur(AO),2);apps();view()},
 guide(e){const n=+e.dataset.v;guide(n?cur(AO):cur(DEV),n||1)},g1(){setP(G.a,1);hit()},g2(){setP(G.a,2);hit()},g2c(){cp(SUB);setP(G.a,2);G.hit=1;gd()},
-gnext(){setP(G.a,G.i);G.i++;G.hit=0;gd()},gback(){G.i--;G.hit=0;gd()},gok(){setP(G.a,3);$('#gd').close();toast(t('g3ok'))},close(e){e.closest('dialog').close()},help(){help()},
+gnext(){setP(G.a,G.i);G.i++;G.hit=0;gd()},gback(){G.i--;G.hit=0;gd()},gok(){WQ++;setP(G.a,3);G.done=1;gd()},home(){$('#gd').close();location.hash='#home'},gdev(){$('#gd').close();dev()},
+topic(e){G={tp:e.dataset.v,i:1};gd();$('#gd').showModal()},tnext(){G.i++;gd()},first(){const v=vid('first');if(!v)return guide(cur(DEV),1);G={tp:'',i:1};put($('#gd'),`<div class="pw"><div class="ph"><span>${t('le_1')}</span>${xb()}</div>${v}<div class="pb"><button type="button" data-do="guide" data-v="0">${t('le_vb')}</button></div></div>`);$('#gd').showModal()},close(e){e.closest('dialog').close()},help(){help()},
 mode(e){if(H.dataset.theme!=e.dataset.v)reveal(()=>{ls('th',e.dataset.v);look();$(`#mds [data-v=${e.dataset.v}]`).focus()},e)},theme(e){if(H.dataset.accent!=e.dataset.v)reveal(()=>{ls('ac',e.dataset.v);look();$(`#ths [data-v=${e.dataset.v}]`).focus({preventScroll:true})},e)}};
 document.addEventListener('click',e=>{const b=e.target.closest('[data-do]');if(b)DO[b.dataset.do](b);else if(e.target.id=='dd')e.target.close()});
-$('#gd').addEventListener('close',()=>{document.body.append($('#toast'));if(D)view();if(page()=='ap')apps()});$('#dd').addEventListener('close',()=>document.body.append($('#toast')));
+$('#gd').addEventListener('close',()=>{WQ++;const v=$('#gd video');if(v)v.pause();document.body.append($('#toast'));if(D)view();if(page()=='ap')apps()});$('#dd').addEventListener('close',()=>document.body.append($('#toast')));
 let rz,lw=innerWidth;addEventListener('resize',()=>{if(innerWidth==lw)return;lw=innerWidth;clearTimeout(rz);rz=setTimeout(()=>D&&page()=='ui'&&draw(),120)});
 // ----- Christmas theme: canvas gold dust behind the panel (runs only while the Christmas theme is active) -----
 const SNOW=(()=>{const cv=$('#snow'),cx=cv&&cv.getContext&&cv.getContext('2d',{alpha:true});if(!cx)return{sync(){}};
@@ -941,7 +1025,7 @@ $('#ltb').onclick=()=>{ls('lite',ls('lite')=='1'?'0':'1');lite()};
 // gone = the panel says this link does not exist (4xx): a dead link never shows saved info and points to support;
 // down / busy = server unreachable, 5xx or 429: worth a retry
 function showErr(k){EK=k;$('#erb').innerHTML=`<p>${t('er_'+k)}</p>${k=='gone'?`<a class="bt" href="${esc(tg())}" target="_blank" rel="noopener noreferrer">${t('c_sp')}</a>`:`<button type="button" class="bt" id="rt">${t('retry')}</button>`}`;const b=$('#rt');if(b)b.onclick=()=>{b.disabled=true;b.textContent=t('wait');boot()}}
-async function boot(){let es=0;for(let i=0;i<2&&!D;i++){try{const j=await jget(P+'/info',1e4);if(!j||typeof j!='object')throw 0;D=j}catch(e){es=typeof e=='number'?e:0;if(es>=400&&es<500&&es!=408&&es!=429)break;if(!i)await new Promise(f=>setTimeout(f,600))}}
+async function boot(){let es=0;for(let i=0;i<2&&!D;i++){try{const j=await jget(P+'/info',1e4);if(!j||typeof j!='object')throw 0;take(j)}catch(e){es=typeof e=='number'?e:0;if(es>=400&&es<500&&es!=408&&es!=429)break;if(!i)await new Promise(f=>setTimeout(f,600))}}
 const gone=!D&&es>=400&&es<500&&es!=408&&es!=429;
 // keep the last good answer so the page still shows something when the server cannot be reached
 const IK='inf:'+P;if(D){OFF=0;AT=Date.now();ls(IK,JSON.stringify({t:AT,d:D}))}else if(gone){try{localStorage.removeItem(IK)}catch(e){}}else try{const c=JSON.parse(ls(IK)||'null');if(c&&c.d&&typeof c.d=='object'){D=c.d;OFF=AT=+c.t||Date.now()}}catch(e){}
