@@ -14,7 +14,7 @@
         'support_from'      => 9,             // support opens at this hour (0-23)
         'support_to'        => 24,            // support closes at this hour (1-24)
         'support_tz'        => 'Asia/Tehran', // time zone of those hours
-        'default_theme'     => 'xmas',        // first visit: logo | mono | violet | green | yellow | purple | xmas
+        'default_theme'     => 'logo',        // first visit: logo | mono | violet | green | yellow | purple | xmas
         'default_mode'      => 'dark',        // first visit: dark | light
         'plan_duration_days' => 0,           // plan length in days, for the reminder's time bar; 0 = read the start from the panel
         'allowed_paths'     => ['/sub/'],     // only paths starting with one of these are served; [] = every path
